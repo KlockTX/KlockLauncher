@@ -404,33 +404,20 @@
 
 .kl-select-item {
     -fx-padding: 10 14 10 14;
-    -fx-background-radius: 8;
+    -fx-background-radius: 12;
     -fx-cursor: hand;
 }
 
 .kl-select-item:hover {
-    -fx-background-color: -monet-surface-container-high;
+    -fx-background-color: -monet-secondary-container;
 }
 
 .kl-select-item:selected {
-    -fx-background-color: transparent;
+    -fx-background-color: -monet-secondary-container;
 }
 
 .kl-select-item:selected .title-label {
     -fx-text-fill: -monet-primary;
-}
-
-.kl-select-accent {
-    -fx-background-color: -monet-primary;
-    -fx-background-radius: 2;
-    -fx-min-width: 3;
-    -fx-pref-width: 3;
-    -fx-max-width: 3;
-    -fx-min-height: 28;
-}
-
-.kl-select-check {
-    -fx-fill: -monet-primary;
 }
 
 .kl-select-item-body {
@@ -441,6 +428,8 @@
     -fx-background-color: -monet-surface-container-lowest;
     -fx-background-radius: 12;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 18, 0.12, 0, 5);
+    -fx-padding: 6;
+    -fx-spacing: 4;
 }
 
 .kl-button {
