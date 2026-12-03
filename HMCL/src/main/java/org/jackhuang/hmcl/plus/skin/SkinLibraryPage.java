@@ -144,23 +144,16 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         setContent(contentHost);
     }
 
-    /// Shows the preview as a fixed-size card above the page content.
+    /// Opens the preview as a page inside the skin-library content area.
     ///
-    /// The card is wrapped in a Group so the parent StackPane cannot stretch it.
-    /// This also keeps the Stage from growing with the dialog content.
+    /// It deliberately avoids JFXDialog: the dialog content holder stretches
+    /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
-        StackPane holder = new StackPane(card);
-        holder.setMinSize(680, 560);
-        holder.setPrefSize(680, 560);
-        holder.setMaxSize(680, 560);
-        StackPane overlay = new StackPane(new javafx.scene.Group(holder));
-        overlay.getStyleClass().add("skin-preview-overlay");
-        overlay.setOnMousePressed(event -> {
-            if (event.getTarget() == overlay)
-                contentHost.getChildren().remove(overlay);
-        });
-        card.addEventHandler(DialogCloseEvent.CLOSE, event -> contentHost.getChildren().remove(overlay));
-        contentHost.getChildren().add(overlay);
+        StackPane page = new StackPane(new javafx.scene.Group(card));
+        page.setPadding(new Insets(24));
+        page.getStyleClass().add("skin-preview-page");
+        card.addEventHandler(DialogCloseEvent.CLOSE, event -> setContent(contentHost));
+        setContent(page);
     }
 
     /// Creates one page-local filter item.
@@ -1484,9 +1477,11 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             setAlignment(Pos.CENTER);
             setPadding(new Insets(24));
             setSpacing(10);
-            setPrefSize(680, 560);
-            setMinSize(680, 560);
-            setMaxSize(680, 560);
+            setPrefWidth(680);
+            setMaxWidth(680);
+            setPrefHeight(560);
+            setMinHeight(560);
+            setMaxHeight(560);
 
             Label title = new Label(entry.displayName());
             title.getStyleClass().add("skin-preview-title");

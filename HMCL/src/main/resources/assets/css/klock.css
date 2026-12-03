@@ -335,8 +335,8 @@
     -jfx-unfocus-color: transparent;
 }
 
-.skin-preview-overlay {
-    -fx-background-color: rgba(0, 0, 0, 0.22);
+.skin-preview-page {
+    -fx-background-color: transparent;
     -fx-alignment: center;
 }
 
