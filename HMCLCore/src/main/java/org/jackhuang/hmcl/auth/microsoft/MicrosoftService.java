@@ -60,6 +60,10 @@ public class MicrosoftService {
     }
 
     public MicrosoftSession authenticate(OAuth.GrantFlow flow) throws AuthenticationException {
+        if (StringUtils.isBlank(callback.getClientId())) {
+            throw new AuthenticationException(
+                    "Microsoft login is not configured in this build. Set MICROSOFT_AUTH_ID at build time.");
+        }
         try {
             OAuth.Result result = OAuth.MICROSOFT.authenticate(flow, new OAuth.Options(SCOPE, callback));
             return authenticateViaLiveAccessToken(result.accessToken(), result.refreshToken());

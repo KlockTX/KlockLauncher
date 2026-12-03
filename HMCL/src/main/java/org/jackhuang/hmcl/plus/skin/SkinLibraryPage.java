@@ -152,8 +152,27 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         StackPane page = new StackPane(new javafx.scene.Group(card));
         page.setPadding(new Insets(24));
         page.getStyleClass().add("skin-preview-page");
-        card.addEventHandler(DialogCloseEvent.CLOSE, event -> setContent(contentHost));
+        card.addEventHandler(DialogCloseEvent.CLOSE, event -> {
+            setContent(contentHost);
+            animatePage(contentHost);
+        });
         setContent(page);
+        animatePage(page);
+    }
+
+    /// Reuses the launcher's short page-switch motion for preview changes.
+    private static void animatePage(Node page) {
+        page.setOpacity(0);
+        page.setTranslateX(16);
+        javafx.animation.ParallelTransition transition = new javafx.animation.ParallelTransition(
+                new javafx.animation.FadeTransition(Duration.millis(180), page),
+                new javafx.animation.TranslateTransition(Duration.millis(180), page)
+        );
+        ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setFromValue(0);
+        ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setToValue(1);
+        ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setFromX(16);
+        ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setToX(0);
+        transition.play();
     }
 
     /// Creates one page-local filter item.

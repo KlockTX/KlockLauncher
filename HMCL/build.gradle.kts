@@ -270,6 +270,8 @@ val makePortableZip = tasks.register<Zip>("makePortableZip") {
 
     archiveFileName.set("KlockLauncher-${project.version}-portable.zip")
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
+    // Keep real artifact timestamps in the portable archive instead of 1980-02-01.
+    isPreserveFileTimestamps = true
 
     from(exeProvider) { into("KlockLauncher") }
     from(shProvider) { into("KlockLauncher") }
