@@ -1,0 +1,24 @@
+KlockLauncher (KL)
+==================
+
+KlockLauncher is a modified version of Hello Minecraft! Launcher (HMCL):
+https://github.com/HMCL-dev/HMCL
+
+Copyright (C) 2013-2026 The HMCL Authors.
+Copyright (C) 2026 The KlockLauncher Contributors.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version, together with the Additional Terms stated in the LICENSE file.
+
+In accordance with the Additional Terms for Hello Minecraft! Launcher:
+1. The software name has been changed to "KlockLauncher" to distinguish this
+   modified version from the original.
+2. The copyright declarations displayed in the software have been retained.
+
+KlockLauncher is not affiliated with, endorsed by, or supported by the HMCL
+project, Mojang Studios, or Microsoft.
+
+The KlockLauncher icon is original pixel art inspired by the visual style of a
+Minecraft clock item; no Mojang texture asset is included.

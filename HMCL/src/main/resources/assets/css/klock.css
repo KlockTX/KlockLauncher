@@ -1,0 +1,522 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (C) 2026 The KlockLauncher Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-HMCL
+ *
+ * KlockLauncher flat theme.
+ *
+ * This sheet is loaded after root.css and only adjusts surfaces, spacing and corner
+ * radii. It intentionally keeps the fixed palette from blue.css / the generated
+ * scheme so dark mode and theme packs continue to work, while the default product
+ * look stays flat and light instead of using a wallpaper-derived Monet palette.
+ */
+
+/* ---------- Window chrome ---------- */
+
+.root {
+    -title-fill: -monet-on-surface;
+}
+
+.jfx-tool-bar.background {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-border-color: transparent transparent -monet-outline-variant transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 10 0 14;
+}
+
+.jfx-tool-bar.background:transparent {
+    -title-fill: -monet-on-surface;
+    -fx-background-color: -monet-surface-transparent-80;
+    -fx-border-color: transparent transparent -monet-outline-variant transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.jfx-tool-bar .jfx-decorator-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -monet-on-surface;
+}
+
+.jfx-tool-bar .jfx-decorator-button {
+    -fx-min-width: 36px;
+    -fx-max-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-background-radius: 9px;
+    -fx-background-color: transparent;
+}
+
+.jfx-tool-bar .jfx-decorator-button:hover {
+    -fx-background-color: -monet-surface-container;
+}
+
+.jfx-tool-bar .jfx-decorator-button .svg {
+    -fx-fill: -monet-on-surface-variant;
+}
+
+.jfx-decorator-button .jfx-rippler {
+    -jfx-rippler-fill: -monet-on-surface-variant;
+}
+
+/* ---------- Left navigation ---------- */
+
+.sidebar-pane,
+.sidebar-pane.gray-background {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-border-color: transparent -monet-outline-variant transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.advanced-list-box-content {
+    -fx-padding: 8 0 14 0;
+    -fx-spacing: 1;
+}
+
+.class-title {
+    -fx-padding: 18 20 4 20;
+    -fx-font-size: 10.5px;
+}
+
+.class-title Text {
+    -fx-fill: -monet-on-surface-variant;
+    -fx-font-weight: 600;
+}
+
+.class-title Rectangle {
+    -fx-fill: -monet-outline-variant;
+}
+
+.advanced-list-item {
+    -jfx-selected-background-fill: -monet-secondary-container;
+}
+
+.advanced-list-item > .rippler-container > .container {
+    -fx-padding: 8 20 8 20;
+    -fx-background-radius: 10;
+}
+
+/* The rippler's full-row hover layer conflicts with the inset pill; use the
+   container background below as the only hover surface. */
+.advanced-list-item > .rippler-container {
+    -jfx-feedback-fill: transparent;
+}
+
+/* Hover uses the same tinted pill as the selected state, not a flat gray row. */
+.advanced-list-item:hover > .rippler-container > .container {
+    -fx-background-color: -monet-secondary-container-transparent-50;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0 8 0 8;
+}
+
+.advanced-list-item:selected:hover > .rippler-container > .container {
+    -fx-background-color: transparent;
+}
+
+.advanced-list-item > .rippler-container > .container > .title {
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 0 10;
+}
+
+.advanced-list-item > .rippler-container > .container > .subtitle {
+    -fx-font-size: 10.5px;
+    -fx-padding: 1 0 0 10;
+}
+
+.advanced-list-item:selected > .rippler-container > .container > .title {
+    -fx-text-fill: -monet-on-secondary-container;
+    -fx-font-weight: 600;
+}
+
+.advanced-list-item:selected .svg {
+    -fx-fill: -monet-on-secondary-container;
+}
+
+/* ---------- Main content ---------- */
+
+.content-background {
+    -fx-background-color: -monet-surface;
+}
+
+.gray-background {
+    -fx-background-color: -monet-surface;
+}
+
+/* The home page uses a flat surface. Page padding remains owned by MainPage. */
+.main-page {
+    -fx-background-color: -monet-surface;
+}
+
+/* ---------- Cards, dialogs and popups ---------- */
+
+.card,
+.card-no-padding,
+.card-non-transparent {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 12;
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+
+.card {
+    -fx-padding: 14;
+}
+
+.card-list {
+    -fx-padding: 12;
+    -fx-spacing: 12;
+}
+
+.announcement {
+    -fx-padding: 14 16;
+}
+
+.announcement .title {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.announcement Text {
+    -fx-font-size: 12px;
+    -fx-fill: -monet-on-surface-variant;
+}
+
+.jfx-dialog-layout,
+.task-executor-dialog-layout {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 16;
+    -fx-border-color: -monet-outline-variant;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 18, 0.12, 0, 6);
+}
+
+.jfx-layout-heading {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+}
+
+.jfx-popup-container {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 12;
+    -fx-border-color: -monet-outline-variant;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 12, 0.12, 0, 3);
+}
+
+.bubble {
+    -fx-background-color: -monet-inverse-surface;
+    -fx-background-radius: 12;
+}
+
+/* ---------- Buttons ---------- */
+
+.jfx-button {
+    -fx-background-radius: 10;
+    -fx-padding: 7 12 7 12;
+    -fx-font-size: 13px;
+}
+
+.jfx-button-raised {
+    -fx-background-color: -monet-primary;
+    -fx-background-radius: 10;
+    -fx-padding: 8 16;
+}
+
+.jfx-button-border {
+    -fx-background-color: transparent;
+    -fx-border-color: -monet-outline;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 8 16;
+}
+
+.jfx-button-raised-round {
+    -fx-background-color: -monet-primary;
+    -fx-background-radius: 999px;
+}
+
+/* ---------- Launch button ---------- */
+
+.launch-pane {
+    -fx-max-height: 50px;
+    -fx-min-height: 50px;
+    -fx-max-width: 242px;
+    -fx-min-width: 242px;
+}
+
+.launch-pane > .jfx-button {
+    -fx-max-height: 48px;
+    -fx-min-height: 48px;
+    -fx-background-color: -monet-primary;
+    -fx-background-radius: 12;
+}
+
+.launch-pane > .jfx-button.launch-button {
+    -fx-max-width: 208px;
+    -fx-min-width: 208px;
+    -fx-border-width: 0;
+    -fx-background-radius: 12 0 0 12;
+}
+
+.launch-pane > .jfx-button.menu-button {
+    -fx-max-width: 34px;
+    -fx-min-width: 34px;
+    -fx-background-radius: 0 12 12 0;
+}
+
+.launch-pane > .jfx-button > StackPane > .jfx-rippler {
+    -jfx-rippler-fill: -monet-on-primary;
+}
+
+.launch-pane > .launch-button .label {
+    -fx-text-fill: -monet-on-primary;
+    -fx-font-size: 14px;
+}
+
+.launch-pane .svg {
+    -fx-fill: -monet-on-primary;
+}
+
+/* ---------- Inputs and lists ---------- */
+
+.jfx-text-field,
+.jfx-password-field,
+.jfx-text-area {
+    -fx-background-color: -monet-surface-container-low;
+    -fx-background-radius: 8;
+    -fx-padding: 10;
+}
+
+.jfx-combo-box {
+    -fx-background-radius: 8;
+}
+
+.options-list {
+    -fx-effect: null;
+}
+
+.options-list-item {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-border-color: -monet-outline-variant;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 11 16 11 16;
+}
+
+.options-sublist {
+    -fx-background-color: -monet-surface-container-low;
+}
+
+
+
+/* ---------- Skin library ---------- */
+
+.skin-library-page {
+    -fx-background-color: -monet-surface-container-low;
+}
+
+.skin-library-toolbar {
+    -fx-padding: 0 20 8 20;
+}
+
+.skin-search-box {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 999px;
+    -fx-padding: 4;
+}
+
+.skin-search-box .jfx-text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 8 4 8 10;
+    -jfx-focus-color: transparent;
+    -jfx-unfocus-color: transparent;
+}
+
+.skin-preview-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.22);
+}
+
+.skin-preview-card {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.18), 24, 0.14, 0, 8);
+}
+
+.skin-preview-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.skin-player-query {
+    -fx-background-color: -monet-surface-container-low;
+    -fx-background-radius: 10;
+    -fx-border-width: 0;
+    -fx-padding: 8 12 8 12;
+    -jfx-focus-color: transparent;
+    -jfx-unfocus-color: transparent;
+    -fx-prompt-text-fill: -monet-on-surface-variant;
+}
+
+.skin-player-query .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+}
+
+.skin-search-button {
+    -fx-background-color: -monet-primary;
+    -fx-background-radius: 999px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-effect: null;
+    -fx-padding: 0;
+}
+
+.skin-card-action {
+    -fx-background-color: transparent;
+    -fx-text-fill: -monet-on-surface-variant;
+    -fx-background-radius: 8;
+    -fx-font-size: 9.5px;
+    -fx-padding: 4 8 4 8;
+    -fx-alignment: center;
+}
+
+.skin-toolbar-button {
+    -fx-background-color: -monet-surface-container-low;
+    -fx-background-radius: 10;
+    -fx-border-width: 0;
+    -fx-text-fill: -monet-primary;
+    -fx-font-size: 10px;
+    -fx-padding: 5 8 5 8;
+}
+
+.skin-toolbar-button:hover {
+    -fx-background-color: -monet-surface-container;
+}
+
+.skin-card-action:hover {
+    -fx-background-color: -monet-surface-container;
+}
+
+.skin-card-secondary {
+    -fx-background-color: -monet-surface-container-low;
+    -fx-text-fill: -monet-on-surface;
+    -fx-background-radius: 8;
+}
+
+.skin-card-secondary:hover {
+    -fx-background-color: -monet-surface-container;
+}
+
+.skin-card-remove {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 999px;
+    -fx-padding: 3;
+    -fx-opacity: 0.82;
+}
+
+.skin-card-remove:hover {
+    -fx-background-color: -monet-surface-container;
+    -fx-opacity: 1;
+}
+
+.skin-card-badge {
+    -fx-background-color: -monet-primary;
+    -fx-text-fill: -monet-on-primary;
+    -fx-background-radius: 999px;
+    -fx-padding: 2 7 2 7;
+    -fx-font-size: 9px;
+}
+
+.skin-card-primary {
+    -fx-background-color: -monet-primary;
+    -fx-text-fill: -monet-on-primary;
+    -fx-background-radius: 8;
+    -fx-alignment: center;
+}
+
+.skin-card-primary:hover {
+    -fx-background-color: derive(-monet-primary, -10%);
+}
+
+.skin-card-primary .text {
+    -fx-fill: -monet-on-primary;
+}
+
+.skin-search-button .svg {
+    -fx-fill: -monet-on-primary;
+}
+
+.skin-library-scroll,
+.skin-library-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.skin-skeleton {
+    -fx-padding: 10;
+    -fx-spacing: 8;
+}
+
+.skeleton-block {
+    -fx-background-color: -monet-surface-container;
+    -fx-background-radius: 8;
+}
+
+.skin-card {
+    -fx-padding: 10;
+    -fx-spacing: 7;
+    -fx-cursor: hand;
+}
+
+.skin-card:hover {
+    -fx-background-color: -monet-surface-container;
+}
+
+.skin-card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -monet-on-surface;
+}
+
+.skin-card-meta {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -monet-on-surface-variant;
+}
+
+/* ---------- Task center ---------- */
+
+.task-list-page {
+    -fx-background-color: -monet-surface;
+}
+
+.task-list-page .options-list {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 12;
+    -fx-border-width: 0;
+    -fx-padding: 8;
+}
+
+.task-list-page .list-view {
+    -fx-background-color: transparent;
+}
+
+.task-empty .label {
+    -fx-font-size: 14px;
+    -fx-text-fill: -monet-on-surface-variant;
+}
+
+/* ---------- Scrollbars ---------- */
+
+.scroll-bar:vertical > .track-background,
+.scroll-bar:horizontal > .track-background {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: -monet-outline-variant;
+    -fx-background-radius: 999px;
+}

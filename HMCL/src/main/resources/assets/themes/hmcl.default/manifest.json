@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schemas.glavo.site/hmcl/theme-pack/1.0.0",
+  "id": "hmcl.default",
+  "version": "1.0.0",
+  "name": {
+    "default": "KlockLauncher Default",
+    "en-Qabs": "ʇꞁnɐɟǝᗡ",
+    "es": "KlockLauncher Predeterminado",
+    "ja": "KlockLauncher デフォルト",
+    "ru": "KlockLauncher По умолчанию",
+    "uk": "KlockLauncher За замовчуванням",
+    "zh-Hans": "KlockLauncher 默认主题",
+    "zh-Hant": "KlockLauncher 預設主題",
+    "lzh": "KlockLauncher 預設主題"
+  },
+  "description": {
+    "default": "KlockLauncher flat default",
+    "es": "KlockLauncher plano predeterminado",
+    "ja": "KlockLauncher フラットデフォルト",
+    "ru": "KlockLauncher плоская тема по умолчанию",
+    "uk": "KlockLauncher плоска тема за замовчуванням",
+    "zh-Hans": "KlockLauncher 扁平默认主题",
+    "zh-Hant": "KlockLauncher 扁平預設主題",
+    "lzh": "KlockLauncher 扁平預設主題"
+  },
+  "authors": [
+    {
+      "name": {
+        "default": "KlockLauncher",
+        "en-Qabs": "ꞀƆWH"
+      }
+    }
+  ],
+  "theme": {
+    "brightness": "light",
+    "colorStyle": "fidelity",
+    "background": {
+      "type": "paint",
+      "paint": "#F5F6F8",
+      "opacity": 1.0
+    },
+    "titleBar": {
+      "transparent": false
+    }
+  }
+}
