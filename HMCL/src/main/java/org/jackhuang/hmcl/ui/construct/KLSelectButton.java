@@ -8,15 +8,9 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
-import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.util.Duration;
@@ -27,15 +21,12 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.function.Function;
 
-/// Compact Klock select with a lightweight, non-animated rich menu.
+/// Compact Klock select with a lightweight rich menu.
 ///
-/// The menu is a plain Popup instead of JFXPopup so opening it does not run
-/// a scale/fade animation or build a ripple for every row.
+/// The menu is a plain Popup instead of JFXPopup so opening it only runs a
+/// short opacity/translate animation and builds no ripple for every row.
 @NotNullByDefault
 public final class KLSelectButton<T> extends Button {
-    /// Selected-item pseudo class used by menu rows.
-    private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("selected");
-
     /// Reused lightweight popup.
     private final Popup popup = new Popup();
 
@@ -155,44 +146,14 @@ public final class KLSelectButton<T> extends Button {
         transition.play();
     }
 
-    /// Creates one rich menu row.
-    private HBox createRow(T item) {
+    /// Creates one rich menu row from the shared selection component.
+    private KLSelectItem createRow(T item) {
         Function<T, String> current = converter.get();
-        Label title = new Label(current != null ? current.apply(item) : Objects.toString(item, ""));
-        title.getStyleClass().add("title-label");
-
         Function<T, String> description = descriptionConverter.get();
-        Label subtitle = new Label(description != null ? description.apply(item) : "");
-        subtitle.getStyleClass().add("subtitle-label");
-        subtitle.setWrapText(true);
-
-        boolean selected = Objects.equals(item, value.get());
-        javafx.scene.Node check = SVG.CHECK.createIcon(16);
-        check.getStyleClass().add("kl-select-check");
-        check.setVisible(selected);
-        check.setManaged(selected);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox titleRow = new HBox(8, title, spacer, check);
-        titleRow.setAlignment(Pos.CENTER_LEFT);
-
-        VBox body = new VBox(titleRow, subtitle);
-        body.getStyleClass().add("kl-select-item-body");
-        if (subtitle.getText().isEmpty()) {
-            body.getChildren().setAll(titleRow);
-        }
-
-        Region accent = new Region();
-        accent.getStyleClass().add("kl-select-accent");
-        accent.setVisible(selected);
-        accent.setManaged(selected);
-
-        HBox row = new HBox(10, accent, body);
-        HBox.setHgrow(body, Priority.ALWAYS);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("kl-select-item");
-        row.pseudoClassStateChanged(SELECTED, selected);
+        KLSelectItem row = new KLSelectItem();
+        row.setTitle(current != null ? current.apply(item) : Objects.toString(item, ""));
+        row.setSubtitle(description != null ? description.apply(item) : "");
+        row.setSelected(Objects.equals(item, value.get()));
         row.setOnMouseClicked(event -> {
             setValue(item);
             popup.hide();
