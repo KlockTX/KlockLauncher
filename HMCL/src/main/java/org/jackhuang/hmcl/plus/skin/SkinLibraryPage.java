@@ -149,11 +149,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// It deliberately avoids JFXDialog: the dialog content holder stretches
     /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
-        StackPane holder = new StackPane(card);
-        holder.setMinSize(680, 560);
-        holder.setPrefSize(680, 560);
-        holder.setMaxSize(680, 560);
-
         JFXButton close = new JFXButton("✕");
         close.setFocusTraversable(false);
         close.getStyleClass().add("skin-preview-close");
@@ -162,9 +157,14 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             animatePage(contentHost);
         });
         StackPane.setAlignment(close, Pos.TOP_RIGHT);
-        StackPane.setMargin(close, new Insets(16));
+        StackPane.setMargin(close, new Insets(12));
 
-        StackPane page = new StackPane(holder, close);
+        StackPane holder = new StackPane(card, close);
+        holder.setMinSize(680, 560);
+        holder.setPrefSize(680, 560);
+        holder.setMaxSize(680, 560);
+
+        StackPane page = new StackPane(holder);
         page.setAlignment(Pos.CENTER);
         page.getStyleClass().add("skin-preview-page");
         setContent(page);

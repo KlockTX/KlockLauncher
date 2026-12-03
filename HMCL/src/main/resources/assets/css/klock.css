@@ -432,6 +432,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 18, 0.12, 0, 5);
     -fx-padding: 6;
     -fx-spacing: 4;
+    -fx-min-width: 240;
 }
 
 .kl-button {
