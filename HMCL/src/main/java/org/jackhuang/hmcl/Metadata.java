@@ -38,13 +38,13 @@ public final class Metadata {
     public static final int MINIMUM_SUPPORTED_JAVA_VERSION = 17;
     public static final int RECOMMENDED_JAVA_VERSION = 21;
 
-    /// Project home page. Replace this placeholder when the KlockLauncher site is live.
-    public static final String PUBLISH_URL = "https://github.com/KlockLauncher/KlockLauncher";
-    public static final String REPOSITORY_URL = "https://github.com/KlockLauncher/KlockLauncher";
+    /// Public project home and release repository.
+    public static final String PUBLISH_URL = "https://github.com/KlockTX/KlockLauncher";
+    public static final String REPOSITORY_URL = "https://github.com/KlockTX/KlockLauncher";
     public static final String HMCL_UPDATE_URL = System.getProperty("hmcl.update_source.override", PUBLISH_URL + "/releases/latest/download/update.json");
     public static final String MANUAL_UPDATE_URL = REPOSITORY_URL + "/releases";
 
-    public static final String DOCS_URL = REPOSITORY_URL + "/wiki";
+    public static final String DOCS_URL = REPOSITORY_URL + "/blob/main/README.md";
     public static final String CONTACT_URL = REPOSITORY_URL + "/issues";
     public static final String CHANGELOG_URL = REPOSITORY_URL + "/releases";
     public static final String EULA_URL = REPOSITORY_URL + "/blob/main/LICENSE";
