@@ -336,8 +336,9 @@
 }
 
 .skin-preview-page {
-    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-color: -monet-surface;
     -fx-alignment: center;
+    -fx-padding: 0;
 }
 
 .skin-preview-card {
@@ -446,12 +447,15 @@
 
 .skin-preview-close {
     -fx-background-color: transparent;
-    -fx-padding: 4;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 18px;
+    -fx-text-fill: -monet-error;
     -fx-cursor: hand;
 }
 
-.skin-preview-close .svg {
-    -fx-fill: -monet-error;
+.skin-preview-actions .kl-button {
+    -fx-min-width: 120;
+    -fx-pref-width: 120;
 }
 
 .kl-button-primary {

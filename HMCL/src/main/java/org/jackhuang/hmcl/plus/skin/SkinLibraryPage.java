@@ -149,13 +149,24 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// It deliberately avoids JFXDialog: the dialog content holder stretches
     /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
-        StackPane page = new StackPane(new javafx.scene.Group(card));
-        page.setPadding(new Insets(24));
-        page.getStyleClass().add("skin-preview-page");
-        card.addEventHandler(DialogCloseEvent.CLOSE, event -> {
+        StackPane holder = new StackPane(card);
+        holder.setMinSize(680, 560);
+        holder.setPrefSize(680, 560);
+        holder.setMaxSize(680, 560);
+
+        JFXButton close = new JFXButton("✕");
+        close.setFocusTraversable(false);
+        close.getStyleClass().add("skin-preview-close");
+        close.setOnAction(event -> {
             setContent(contentHost);
             animatePage(contentHost);
         });
+        StackPane.setAlignment(close, Pos.TOP_RIGHT);
+        StackPane.setMargin(close, new Insets(16));
+
+        StackPane page = new StackPane(holder, close);
+        page.setAlignment(Pos.CENTER);
+        page.getStyleClass().add("skin-preview-page");
         setContent(page);
         animatePage(page);
     }
@@ -173,7 +184,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setToValue(1);
         ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setFromX(900);
         ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setToX(0);
-        transition.setOnFinished(event -> page.setCache(false));
+        transition.setOnFinished(event -> {
+            page.setTranslateX(0);
+            page.setCache(false);
+        });
         transition.play();
     }
 
@@ -1512,12 +1526,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             title.setAlignment(Pos.CENTER);
             title.setMaxWidth(Double.MAX_VALUE);
             StackPane header = new StackPane(title);
-            JFXButton close = new JFXButton();
-            close.setGraphic(SVG.CLOSE.createIcon(18));
-            close.getStyleClass().add("skin-preview-close");
-            close.setOnAction(event -> fireEvent(new DialogCloseEvent()));
-            StackPane.setAlignment(close, Pos.TOP_RIGHT);
-            header.getChildren().add(close);
+            header.setMaxWidth(Double.MAX_VALUE);
 
             Label meta = new Label(i18n("skin.library.preview_hint"));
             meta.getStyleClass().add("subtitle-label");
@@ -1565,6 +1574,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             HBox actions = new HBox(10, replace, download, apply);
             actions.setAlignment(Pos.CENTER);
+            actions.getStyleClass().add("skin-preview-actions");
 
             VBox body = new VBox(10, header, preview, statusRow, meta, actions);
             body.setAlignment(Pos.CENTER);
