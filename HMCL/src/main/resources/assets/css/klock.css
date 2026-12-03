@@ -337,6 +337,7 @@
 
 .skin-preview-overlay {
     -fx-background-color: rgba(0, 0, 0, 0.22);
+    -fx-alignment: center;
 }
 
 .skin-preview-card {
@@ -547,4 +548,15 @@
 .scroll-bar:horizontal .thumb {
     -fx-background-color: -monet-outline-variant;
     -fx-background-radius: 999px;
+}
+
+.about-hero-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.about-tagline {
+    -fx-font-size: 14px;
+    -fx-text-fill: -monet-on-surface-variant;
+    -fx-text-alignment: center;
 }

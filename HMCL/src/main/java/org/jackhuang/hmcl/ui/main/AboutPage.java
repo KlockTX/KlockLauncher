@@ -2,13 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-HMCL
 package org.jackhuang.hmcl.ui.main;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.jackhuang.hmcl.Metadata;
 import org.jackhuang.hmcl.ui.FXUtils;
 import org.jackhuang.hmcl.ui.SVG;
 import org.jackhuang.hmcl.ui.ScrollUtils;
 import org.jackhuang.hmcl.ui.construct.ComponentList;
+import org.jackhuang.hmcl.ui.construct.KLButton;
 import org.jackhuang.hmcl.ui.construct.LineButton;
 import org.jackhuang.hmcl.ui.construct.LinePane;
 import org.jackhuang.hmcl.ui.construct.SpinnerPane;
@@ -16,13 +22,13 @@ import org.jetbrains.annotations.NotNullByDefault;
 
 import static org.jackhuang.hmcl.util.i18n.I18n.i18n;
 
-/// Project overview, download links, build information, and legal attribution.
+/// Compact project landing page: identity, entry points, principles, and attribution.
 @NotNullByDefault
 public final class AboutPage extends SpinnerPane {
-
-    /// Builds the page from the launcher metadata only.
+    /// Builds the page from launcher metadata only.
     public AboutPage() {
-        VBox content = new VBox();
+        VBox content = new VBox(24);
+        content.setPadding(new Insets(24, 32, 32, 32));
         content.getStyleClass().add("spinner-pane-content");
 
         ScrollPane scrollPane = new ScrollPane(content);
@@ -30,99 +36,81 @@ public final class AboutPage extends SpinnerPane {
         ScrollUtils.installSmoothScrolling(scrollPane);
         setContent(scrollPane);
 
-        ComponentList hero = new ComponentList();
-        {
-            var launcher = new LinePane();
-            launcher.setLargeTitle(true);
-            launcher.setLeading(FXUtils.newBuiltinImage("/assets/img/icon.png"));
-            launcher.setTitle(Metadata.FULL_NAME);
-            launcher.setSubtitle(i18n("about.description", Metadata.VERSION));
+        ImageView logo = new ImageView(FXUtils.newBuiltinImage("/assets/img/icon@4x.png"));
+        logo.setFitWidth(72);
+        logo.setFitHeight(72);
+        logo.setSmooth(true);
 
-            hero.getContent().setAll(launcher);
-        }
+        Label title = new Label("KlockLauncher");
+        title.getStyleClass().add("about-hero-title");
+        Label version = new Label(Metadata.VERSION);
+        version.getStyleClass().add("subtitle-label");
+        Label tagline = new Label(i18n("about.tagline"));
+        tagline.getStyleClass().add("about-tagline");
+        tagline.setWrapText(true);
 
-        ComponentList links = new ComponentList();
-        {
-            links.getContent().setAll(
-                    link(Metadata.REPOSITORY_URL, i18n("about.repository"), i18n("about.repository.statement"), SVG.DEPLOYED_CODE),
-                    link(Metadata.MANUAL_UPDATE_URL, i18n("about.releases"), i18n("about.releases.statement"), SVG.DOWNLOAD),
-                    link(Metadata.CONTACT_URL, i18n("about.issues"), i18n("about.issues.statement"), SVG.HELP),
-                    link("https://github.com/HMCL-dev/HMCL", i18n("about.hmcl"), i18n("about.hmcl.statement"), SVG.OPEN_IN_NEW)
-            );
-        }
+        KLButton download = KLButton.primary(i18n("download"));
+        download.setOnAction(event -> FXUtils.openLink(Metadata.MANUAL_UPDATE_URL));
+        KLButton source = KLButton.tonal("GitHub");
+        source.setOnAction(event -> FXUtils.openLink(Metadata.REPOSITORY_URL));
+        KLButton issues = KLButton.text(i18n("about.issues"));
+        issues.setOnAction(event -> FXUtils.openLink(Metadata.CONTACT_URL));
+        HBox actions = new HBox(10, download, source, issues);
+        actions.setAlignment(Pos.CENTER);
 
-        ComponentList build = new ComponentList();
+        VBox hero = new VBox(8, logo, title, version, tagline, actions);
+        hero.setAlignment(Pos.CENTER);
+        hero.setPadding(new Insets(28, 24, 24, 24));
+        hero.getStyleClass().addAll("card", "card-non-transparent");
+
+        ComponentList values = new ComponentList();
         {
-            build.getContent().setAll(
-                    info(i18n("about.version"), Metadata.VERSION, SVG.INFO),
-                    info(i18n("about.build_channel"), Metadata.BUILD_CHANNEL, SVG.DEPLOYED_CODE),
-                    info(i18n("about.java"), Runtime.version().toString(), SVG.LOCAL_CAFE)
+            values.getContent().setAll(
+                    fact(SVG.PUBLIC, i18n("about.fact.platform"), i18n("about.fact.platform.desc")),
+                    fact(SVG.PERSON, i18n("about.fact.skin"), i18n("about.fact.skin.desc")),
+                    fact(SVG.DOWNLOAD, i18n("about.fact.dependency"), i18n("about.fact.dependency.desc"))
             );
         }
 
         ComponentList legal = new ComponentList();
         {
-            legal.getContent().setAll(
-                    link(Metadata.EULA_URL, i18n("about.license"), i18n("about.license.statement"), SVG.FILE_OPEN),
-                    link(Metadata.REPOSITORY_URL + "/blob/main/NOTICE", i18n("about.notice"), i18n("about.notice.statement"), SVG.FILE_OPEN),
-                    link("https://github.com/HMCL-dev/HMCL", i18n("about.open_source"), i18n("about.open_source.statement"), SVG.OPEN_IN_NEW)
-            );
+            LineButton license = LineButton.createExternalLinkButton(Metadata.EULA_URL);
+            license.setLargeTitle(true);
+            license.setLeading(SVG.FILE_OPEN.createIcon(24));
+            license.setTitle(i18n("about.license"));
+            license.setSubtitle(i18n("about.license.statement"));
+
+            LineButton upstream = LineButton.createExternalLinkButton("https://github.com/HMCL-dev/HMCL");
+            upstream.setLargeTitle(true);
+            upstream.setLeading(SVG.OPEN_IN_NEW.createIcon(24));
+            upstream.setTitle(i18n("about.hmcl"));
+            upstream.setSubtitle(i18n("about.hmcl.statement"));
+
+            legal.getContent().setAll(license, upstream);
         }
 
-        ComponentList credits = new ComponentList();
-        {
-            var hmcl = new LinePane();
-            hmcl.setLargeTitle(true);
-            hmcl.setTitle("HMCL");
-            hmcl.setSubtitle(i18n("about.credit.hmcl"));
-            hmcl.setLeading(SVG.OPEN_IN_NEW.createIcon(24));
-
-            var littleSkin = new LinePane();
-            littleSkin.setLargeTitle(true);
-            littleSkin.setTitle("LittleSkin");
-            littleSkin.setSubtitle(i18n("about.credit.littleskin"));
-            littleSkin.setLeading(SVG.PUBLIC.createIcon(24));
-
-            var pcl = new LinePane();
-            pcl.setLargeTitle(true);
-            pcl.setTitle("PCL");
-            pcl.setSubtitle(i18n("about.credit.pcl"));
-            pcl.setLeading(SVG.OPEN_IN_NEW.createIcon(24));
-
-            credits.getContent().setAll(hmcl, littleSkin, pcl);
-        }
+        Label credit = new Label(i18n("about.credit.line"));
+        credit.getStyleClass().add("subtitle-label");
+        credit.setWrapText(true);
 
         content.getChildren().setAll(
                 ComponentList.createComponentListTitle(i18n("about")),
                 hero,
-                ComponentList.createComponentListTitle(i18n("about.links")),
-                links,
-                ComponentList.createComponentListTitle(i18n("about.build")),
-                build,
+                ComponentList.createComponentListTitle(i18n("about.values")),
+                values,
                 ComponentList.createComponentListTitle(i18n("about.legal")),
                 legal,
-                ComponentList.createComponentListTitle(i18n("about.credits")),
-                credits
+                credit
         );
     }
 
-    /// Creates one external link row.
-    private static LineButton link(String url, String title, String subtitle, SVG icon) {
-        LineButton button = LineButton.createExternalLinkButton(url);
-        button.setLargeTitle(true);
-        button.setLeading(icon.createIcon(24));
-        button.setTitle(title);
-        button.setSubtitle(subtitle);
-        return button;
-    }
-
-    /// Creates one read-only information row.
-    private static LinePane info(String title, String value, SVG icon) {
+    /// Creates one concise value row.
+    private static LinePane fact(SVG icon, String title, String subtitle) {
         LinePane pane = new LinePane();
         pane.setLargeTitle(true);
         pane.setLeading(icon.createIcon(24));
         pane.setTitle(title);
-        pane.setSubtitle(value);
+        pane.setSubtitle(subtitle);
         return pane;
     }
 }

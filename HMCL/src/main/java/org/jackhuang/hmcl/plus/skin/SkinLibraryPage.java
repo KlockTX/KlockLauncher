@@ -144,9 +144,23 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         setContent(contentHost);
     }
 
-    /// Opens the fixed-size preview card as dialog content.
+    /// Shows the preview as a fixed-size card above the page content.
+    ///
+    /// The card is wrapped in a Group so the parent StackPane cannot stretch it.
+    /// This also keeps the Stage from growing with the dialog content.
     private void showPreview(SkinPreviewCard card) {
-        Controllers.dialog(card);
+        StackPane holder = new StackPane(card);
+        holder.setMinSize(680, 560);
+        holder.setPrefSize(680, 560);
+        holder.setMaxSize(680, 560);
+        StackPane overlay = new StackPane(new javafx.scene.Group(holder));
+        overlay.getStyleClass().add("skin-preview-overlay");
+        overlay.setOnMousePressed(event -> {
+            if (event.getTarget() == overlay)
+                contentHost.getChildren().remove(overlay);
+        });
+        card.addEventHandler(DialogCloseEvent.CLOSE, event -> contentHost.getChildren().remove(overlay));
+        contentHost.getChildren().add(overlay);
     }
 
     /// Creates one page-local filter item.
@@ -1470,6 +1484,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             setAlignment(Pos.CENTER);
             setPadding(new Insets(24));
             setSpacing(10);
+            setPrefSize(680, 560);
+            setMinSize(680, 560);
+            setMaxSize(680, 560);
 
             Label title = new Label(entry.displayName());
             title.getStyleClass().add("skin-preview-title");
