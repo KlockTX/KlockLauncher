@@ -132,17 +132,17 @@ public final class KLSelectButton<T> extends Button {
     /// Runs a short, single-node entrance animation without JFXPopup's heavy skin.
     private static void animateOpen(VBox menu) {
         menu.setOpacity(0);
-        menu.setTranslateY(-4);
+        menu.setTranslateY(-8);
         ParallelTransition transition = new ParallelTransition(
-                new FadeTransition(Duration.millis(120), menu),
-                new TranslateTransition(Duration.millis(120), menu)
+                new FadeTransition(Duration.millis(180), menu),
+                new TranslateTransition(Duration.millis(180), menu)
         );
         ((FadeTransition) transition.getChildren().get(0)).setFromValue(0);
         ((FadeTransition) transition.getChildren().get(0)).setToValue(1);
-        ((FadeTransition) transition.getChildren().get(0)).setInterpolator(Interpolator.EASE_OUT);
-        ((TranslateTransition) transition.getChildren().get(1)).setFromY(-4);
+        ((FadeTransition) transition.getChildren().get(0)).setInterpolator(Interpolator.EASE_BOTH);
+        ((TranslateTransition) transition.getChildren().get(1)).setFromY(-8);
         ((TranslateTransition) transition.getChildren().get(1)).setToY(0);
-        ((TranslateTransition) transition.getChildren().get(1)).setInterpolator(Interpolator.EASE_OUT);
+        ((TranslateTransition) transition.getChildren().get(1)).setInterpolator(Interpolator.EASE_BOTH);
         transition.play();
     }
 

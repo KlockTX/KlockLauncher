@@ -349,6 +349,7 @@
 .skin-preview-title {
     -fx-font-size: 18px;
     -fx-font-weight: bold;
+    -fx-text-alignment: center;
 }
 
 .skin-player-query {
@@ -403,21 +404,21 @@
 }
 
 .kl-select-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0 8 0 8;
     -fx-padding: 10 14 10 14;
-    -fx-background-radius: 12;
     -fx-cursor: hand;
 }
 
-.kl-select-item:hover {
-    -fx-background-color: -monet-secondary-container;
-}
-
+.kl-select-item:hover,
 .kl-select-item:selected {
-    -fx-background-color: -monet-secondary-container;
+    -fx-background-color: -monet-secondary-container-transparent-50;
 }
 
 .kl-select-item:selected .title-label {
-    -fx-text-fill: -monet-primary;
+    -fx-text-fill: -monet-on-secondary-container;
+    -fx-font-weight: 600;
 }
 
 .kl-select-item-body {
@@ -438,6 +439,19 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-min-width: 96;
+}
+
+.skin-preview-close {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+}
+
+.skin-preview-close .svg {
+    -fx-fill: -monet-error;
 }
 
 .kl-button-primary {

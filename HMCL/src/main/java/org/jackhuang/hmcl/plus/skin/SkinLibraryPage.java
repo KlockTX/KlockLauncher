@@ -164,14 +164,16 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     private static void animatePage(Node page) {
         page.setOpacity(0);
         page.setTranslateX(900);
+        page.setCache(true);
         javafx.animation.ParallelTransition transition = new javafx.animation.ParallelTransition(
-                new javafx.animation.FadeTransition(Duration.millis(220), page),
-                new javafx.animation.TranslateTransition(Duration.millis(220), page)
+                new javafx.animation.FadeTransition(Duration.millis(240), page),
+                new javafx.animation.TranslateTransition(Duration.millis(240), page)
         );
         ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setFromValue(0);
         ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setToValue(1);
         ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setFromX(900);
         ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setToX(0);
+        transition.setOnFinished(event -> page.setCache(false));
         transition.play();
     }
 
@@ -1507,13 +1509,15 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             Label title = new Label(entry.displayName());
             title.getStyleClass().add("skin-preview-title");
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            JFXButton close = new JFXButton(i18n("skin.library.close"));
-            close.getStyleClass().add("dialog-cancel");
+            title.setAlignment(Pos.CENTER);
+            title.setMaxWidth(Double.MAX_VALUE);
+            StackPane header = new StackPane(title);
+            JFXButton close = new JFXButton();
+            close.setGraphic(SVG.CLOSE.createIcon(18));
+            close.getStyleClass().add("skin-preview-close");
             close.setOnAction(event -> fireEvent(new DialogCloseEvent()));
-            HBox header = new HBox(8, title, spacer, close);
-            header.setAlignment(Pos.CENTER_LEFT);
+            StackPane.setAlignment(close, Pos.TOP_RIGHT);
+            header.getChildren().add(close);
 
             Label meta = new Label(i18n("skin.library.preview_hint"));
             meta.getStyleClass().add("subtitle-label");
@@ -1548,32 +1552,24 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 loadTexture();
             }
 
-            JFXButton download = new JFXButton(i18n("skin.library.download"));
-            download.getStyleClass().add("skin-toolbar-button");
+            JFXButton download = KLButton.tonal(i18n("skin.library.download"));
             download.setOnAction(event -> owner.download(entry));
 
-            KLSelectButton<String> modelBox = new KLSelectButton<>();
-            modelBox.setItems("Steve", "Alex");
-            modelBox.setValue(entry.isSlim() ? "Alex" : "Steve");
-            modelBox.setPrefWidth(96);
-            modelBox.setVisible(!entry.isCape());
-            modelBox.setManaged(!entry.isCape());
+            JFXButton apply = KLButton.primary(i18n("skin.library.apply"));
+            apply.setOnAction(event -> owner.apply(entry, entry.isSlim()));
 
-            JFXButton apply = new JFXButton(i18n("skin.library.apply"));
-            apply.getStyleClass().add("jfx-button-raised");
-            apply.setOnAction(event -> owner.apply(entry, "Alex".equals(modelBox.getValue())));
-
-            JFXButton replace = new JFXButton(i18n("skin.library.replace_texture"));
-            replace.getStyleClass().add("skin-toolbar-button");
+            JFXButton replace = KLButton.text(i18n("skin.library.replace_texture"));
             replace.setVisible(entry.localPath() != null && entry.tid() > 0);
             replace.setManaged(entry.localPath() != null && entry.tid() > 0);
             replace.setOnAction(event -> replaceTexture());
 
-            HBox actions = new HBox(10, modelBox, replace, download, apply);
+            HBox actions = new HBox(10, replace, download, apply);
             actions.setAlignment(Pos.CENTER);
 
             VBox body = new VBox(10, header, preview, statusRow, meta, actions);
             body.setAlignment(Pos.CENTER);
+            body.setMinWidth(632);
+            body.setPrefWidth(632);
             getChildren().setAll(body);
         }
 
