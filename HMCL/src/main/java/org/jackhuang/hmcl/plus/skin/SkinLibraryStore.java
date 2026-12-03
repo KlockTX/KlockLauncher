@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (C) 2026 The KlockLauncher Contributors
+// SPDX-FileCopyrightText: Copyright (C) 2026 The HMCL Authors
 // SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-HMCL
 package org.jackhuang.hmcl.plus.skin;
 
@@ -143,10 +143,10 @@ public final class SkinLibraryStore {
         for (int i = 0; i < names.length; i++) {
             String name = names[i];
             String type = "Alex".equals(name) ? "alex" : "steve";
-            Path target = textures.resolve("default-" + name.toLowerCase() + ".png");
+            Path target = textures.resolve("default-" + name.toLowerCase(java.util.Locale.ROOT) + ".png");
             if (!Files.isRegularFile(target)) {
                 String resource = "/assets/img/skin/" + ("Alex".equals(name) ? "slim" : "wide")
-                        + "/" + name.toLowerCase() + ".png";
+                        + "/" + name.toLowerCase(java.util.Locale.ROOT) + ".png";
                 try (InputStream input = SkinLibraryStore.class.getResourceAsStream(resource)) {
                     if (input == null)
                         continue;
@@ -157,7 +157,7 @@ public final class SkinLibraryStore {
             }
             entries.add(new SkinLibraryEntry(
                     -(i + 1), name, type, "Minecraft", 0, true, false, 0,
-                    "default-" + name.toLowerCase(), target.toAbsolutePath().toString()));
+                    "default-" + name.toLowerCase(java.util.Locale.ROOT), target.toAbsolutePath().toString()));
         }
         return List.copyOf(entries);
     }

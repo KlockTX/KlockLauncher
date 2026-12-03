@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (C) 2026 The KlockLauncher Contributors
+// SPDX-FileCopyrightText: Copyright (C) 2026 The HMCL Authors
 // SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-HMCL
 package org.jackhuang.hmcl.plus.skin;
 
@@ -125,7 +125,7 @@ public final class MinecraftSkinLookup {
         String plain = value.replace("-", "");
         if (!plain.matches("[0-9a-fA-F]{32}"))
             return null;
-        return plain.toLowerCase();
+        return plain.toLowerCase(java.util.Locale.ROOT);
     }
 
     /// Resolves a player name to a UUID.
