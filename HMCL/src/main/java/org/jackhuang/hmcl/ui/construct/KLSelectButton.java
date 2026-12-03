@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-HMCL
 package org.jackhuang.hmcl.ui.construct;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
+import javafx.animation.TranslateTransition;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.css.PseudoClass;
@@ -10,9 +14,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
+import javafx.util.Duration;
 import org.jackhuang.hmcl.ui.SVG;
 import org.jetbrains.annotations.NotNullByDefault;
 
@@ -128,10 +135,28 @@ public final class KLSelectButton<T> extends Button {
             return;
         }
         popup.show(getScene().getWindow(), screen.getMinX(), screen.getMaxY() + 4);
+        animateOpen(menu);
+    }
+
+    /// Runs a short, single-node entrance animation without JFXPopup's heavy skin.
+    private static void animateOpen(VBox menu) {
+        menu.setOpacity(0);
+        menu.setTranslateY(-4);
+        ParallelTransition transition = new ParallelTransition(
+                new FadeTransition(Duration.millis(120), menu),
+                new TranslateTransition(Duration.millis(120), menu)
+        );
+        ((FadeTransition) transition.getChildren().get(0)).setFromValue(0);
+        ((FadeTransition) transition.getChildren().get(0)).setToValue(1);
+        ((FadeTransition) transition.getChildren().get(0)).setInterpolator(Interpolator.EASE_OUT);
+        ((TranslateTransition) transition.getChildren().get(1)).setFromY(-4);
+        ((TranslateTransition) transition.getChildren().get(1)).setToY(0);
+        ((TranslateTransition) transition.getChildren().get(1)).setInterpolator(Interpolator.EASE_OUT);
+        transition.play();
     }
 
     /// Creates one rich menu row.
-    private StackPane createRow(T item) {
+    private HBox createRow(T item) {
         Function<T, String> current = converter.get();
         Label title = new Label(current != null ? current.apply(item) : Objects.toString(item, ""));
         title.getStyleClass().add("title-label");
@@ -141,16 +166,33 @@ public final class KLSelectButton<T> extends Button {
         subtitle.getStyleClass().add("subtitle-label");
         subtitle.setWrapText(true);
 
-        VBox body = new VBox(title, subtitle);
+        boolean selected = Objects.equals(item, value.get());
+        javafx.scene.Node check = SVG.CHECK.createIcon(16);
+        check.getStyleClass().add("kl-select-check");
+        check.setVisible(selected);
+        check.setManaged(selected);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox titleRow = new HBox(8, title, spacer, check);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox body = new VBox(titleRow, subtitle);
         body.getStyleClass().add("kl-select-item-body");
         if (subtitle.getText().isEmpty()) {
-            body.getChildren().setAll(title);
+            body.getChildren().setAll(titleRow);
         }
 
-        StackPane row = new StackPane(body);
+        Region accent = new Region();
+        accent.getStyleClass().add("kl-select-accent");
+        accent.setVisible(selected);
+        accent.setManaged(selected);
+
+        HBox row = new HBox(10, accent, body);
+        HBox.setHgrow(body, Priority.ALWAYS);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("kl-select-item");
-        row.pseudoClassStateChanged(SELECTED, Objects.equals(item, value.get()));
+        row.pseudoClassStateChanged(SELECTED, selected);
         row.setOnMouseClicked(event -> {
             setValue(item);
             popup.hide();

@@ -413,7 +413,24 @@
 }
 
 .kl-select-item:selected {
-    -fx-background-color: -monet-secondary-container;
+    -fx-background-color: transparent;
+}
+
+.kl-select-item:selected .title-label {
+    -fx-text-fill: -monet-primary;
+}
+
+.kl-select-accent {
+    -fx-background-color: -monet-primary;
+    -fx-background-radius: 2;
+    -fx-min-width: 3;
+    -fx-pref-width: 3;
+    -fx-max-width: 3;
+    -fx-min-height: 28;
+}
+
+.kl-select-check {
+    -fx-fill: -monet-primary;
 }
 
 .kl-select-item-body {
