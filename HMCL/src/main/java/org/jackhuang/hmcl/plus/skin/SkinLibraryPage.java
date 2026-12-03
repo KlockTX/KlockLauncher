@@ -49,6 +49,7 @@ import org.jackhuang.hmcl.ui.SVG;
 import org.jackhuang.hmcl.util.skin.InvalidSkinException;
 import org.jackhuang.hmcl.util.skin.NormalizedSkin;
 import org.jackhuang.hmcl.ui.construct.AdvancedListItem;
+import org.jackhuang.hmcl.ui.construct.KLButton;
 import org.jackhuang.hmcl.ui.construct.DialogCloseEvent;
 import org.jackhuang.hmcl.ui.construct.MessageDialogPane;
 import org.jackhuang.hmcl.ui.decorator.DecoratorAnimatedPage;
@@ -205,10 +206,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final HBox pagination = new HBox(10);
 
         /// Import buttons shown only in the My skins view.
-        private final JFXButton importSkinButton = new JFXButton(i18n("skin.library.import.skin"));
+        private final JFXButton importSkinButton = KLButton.tonal(i18n("skin.library.import.skin"));
 
         /// Import button for local cape files.
-        private final JFXButton importCapeButton = new JFXButton(i18n("skin.library.import.cape"));
+        private final JFXButton importCapeButton = KLButton.tonal(i18n("skin.library.import.cape"));
 
         /// Type filter for My skins.
         private final JFXComboBox<String> myFilterBox = new JFXComboBox<>();
@@ -345,14 +346,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 if (mineMode)
                     loadMine();
             });
-            importSkinButton.getStyleClass().add("skin-toolbar-button");
-            importCapeButton.getStyleClass().add("skin-toolbar-button");
-            importSkinButton.setMinHeight(44);
-            importSkinButton.setMaxHeight(44);
-            importSkinButton.setPrefHeight(44);
-            importCapeButton.setMinHeight(44);
-            importCapeButton.setMaxHeight(44);
-            importCapeButton.setPrefHeight(44);
             importSkinButton.setOnAction(event -> importLocal(false));
             importCapeButton.setOnAction(event -> importLocal(true));
             importActions.setAlignment(Pos.CENTER);
@@ -804,10 +797,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                         if (exception != null) {
                             LOG.warning("Failed to upload skin " + entry.tid(), exception);
                             String detail = exception.getMessage();
-                            Controllers.dialog(detail == null || detail.isBlank()
+                            String message = detail != null && detail.contains("401")
+                                    ? i18n("skin.library.upload_unauthorized")
+                                    : detail == null || detail.isBlank()
                                             ? i18n("skin.library.apply_failed")
-                                            : i18n("skin.library.apply_failed") + "\n" + detail,
-                                    null, MessageDialogPane.MessageType.ERROR);
+                                            : i18n("skin.library.apply_failed") + "\n" + detail;
+                            Controllers.dialog(message, null, MessageDialogPane.MessageType.ERROR);
                         } else {
                             account.clearCache();
                             Controllers.showToast(i18n("skin.library.applied_online"));
@@ -1425,7 +1420,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
     /// Fixed-size in-content preview card for one skin or cape.
     @NotNullByDefault
-    private static final class SkinPreviewCard extends VBox {
+    private static final class SkinPreviewCard extends HBox {
         /// Gallery that owns the preview.
         private final LibraryView owner;
 
@@ -1471,10 +1466,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private SkinPreviewCard(LibraryView owner, SkinLibraryEntry entry) {
             this.owner = owner;
             this.entry = entry;
-            getStyleClass().add("skin-preview-card");
-            setMaxSize(680, 560);
-            setPrefSize(680, 560);
-            setMinSize(680, 560);
+            getStyleClass().addAll("jfx-dialog-layout", "skin-preview-card");
+            setAlignment(Pos.CENTER);
             setPadding(new Insets(24));
             setSpacing(10);
 
@@ -1544,7 +1537,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             HBox actions = new HBox(10, modelBox, replace, download, apply);
             actions.setAlignment(Pos.CENTER);
-            getChildren().setAll(header, preview, statusRow, meta, actions);
+
+            VBox body = new VBox(10, header, preview, statusRow, meta, actions);
+            body.setAlignment(Pos.CENTER);
+            getChildren().setAll(body);
         }
 
         /// Loads the 3D texture, replacing the default canvas only on success.

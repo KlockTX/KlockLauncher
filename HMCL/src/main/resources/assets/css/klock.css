@@ -384,6 +384,34 @@
     -fx-alignment: center;
 }
 
+.kl-button {
+    -fx-background-radius: 10;
+    -fx-padding: 0 14 0 14;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.kl-button-primary {
+    -fx-background-color: -monet-primary;
+    -fx-text-fill: -monet-on-primary;
+}
+
+.kl-button-tonal {
+    -fx-background-color: -monet-surface-container-high;
+    -fx-text-fill: -monet-primary;
+}
+
+.kl-button-text {
+    -fx-background-color: transparent;
+    -fx-text-fill: -monet-primary;
+}
+
+.kl-button-danger {
+    -fx-background-color: -monet-error;
+    -fx-text-fill: -monet-on-error;
+}
+
 .skin-toolbar-button {
     -fx-background-color: -monet-surface-container-low;
     -fx-background-radius: 10;

@@ -102,12 +102,6 @@ public class RootPage extends DecoratorAnimatedPage implements DecoratorPage {
         taskCenterItem.setTitle(i18n("task.center"));
         taskCenterItem.setOnAction(e -> Controllers.navigate(new TaskManagerPage()));
 
-        // music player entry
-        AdvancedListItem musicItem = new AdvancedListItem();
-        musicItem.setLeftIcon(SVG.MUSIC_NOTE);
-        musicItem.setTitle(i18n("music.player"));
-        musicItem.setOnAction(e -> Controllers.navigate(new MusicPlayerPage()));
-
         // sixth item in left sidebar: public LittleSkin skin library
         AdvancedListItem skinLibraryItem = new AdvancedListItem();
         skinLibraryItem.setLeftIcon(SVG.PERSON);
@@ -162,7 +156,6 @@ public class RootPage extends DecoratorAnimatedPage implements DecoratorPage {
                 .add(gameListItem)
                 .add(downloadItem)
                 .add(taskCenterItem)
-                .add(musicItem)
                 .add(skinLibraryItem)
                 .startCategory(i18n("settings.launcher.general").toUpperCase(Locale.ROOT))
                 .add(launcherSettingsItem)

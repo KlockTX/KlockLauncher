@@ -134,6 +134,9 @@ public final class MicrosoftAccount extends OAuthAccount {
 
     @Override
     public void uploadSkin(boolean isSlim, Path file) throws AuthenticationException, UnsupportedOperationException {
+        // Access tokens expire independently of the profile session; refresh
+        // before an upload so an expired token does not surface as a raw 401.
+        logIn();
         service.uploadSkin(session.accessToken(), isSlim, file);
     }
 
