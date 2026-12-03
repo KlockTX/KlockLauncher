@@ -336,7 +336,7 @@
 }
 
 .skin-preview-page {
-    -fx-background-color: transparent;
+    -fx-background-color: -monet-surface-container-low;
     -fx-alignment: center;
 }
 
@@ -383,6 +383,47 @@
     -fx-font-size: 9.5px;
     -fx-padding: 4 8 4 8;
     -fx-alignment: center;
+}
+
+.kl-select {
+    -fx-background-color: -monet-surface-container-high;
+    -fx-background-radius: 10;
+    -fx-padding: 0 12 0 14;
+    -fx-font-size: 13px;
+    -fx-text-fill: -monet-on-surface;
+    -fx-graphic-text-gap: 18;
+    -fx-cursor: hand;
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-max-height: 44px;
+}
+
+.kl-select:hover {
+    -fx-background-color: -monet-surface-container-highest;
+}
+
+.kl-select-item {
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.kl-select-item:hover {
+    -fx-background-color: -monet-surface-container-high;
+}
+
+.kl-select-item:selected {
+    -fx-background-color: -monet-secondary-container;
+}
+
+.kl-select-item-body {
+    -fx-spacing: 2;
+}
+
+.kl-select-popup {
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 18, 0.12, 0, 5);
 }
 
 .kl-button {

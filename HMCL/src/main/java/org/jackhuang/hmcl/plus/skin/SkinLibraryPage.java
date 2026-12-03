@@ -3,7 +3,6 @@
 package org.jackhuang.hmcl.plus.skin;
 
 import com.jfoenix.controls.JFXButton;
-import com.jfoenix.controls.JFXComboBox;
 import com.jfoenix.controls.JFXDialogLayout;
 import com.jfoenix.controls.JFXTextField;
 import javafx.animation.FadeTransition;
@@ -50,6 +49,7 @@ import org.jackhuang.hmcl.util.skin.InvalidSkinException;
 import org.jackhuang.hmcl.util.skin.NormalizedSkin;
 import org.jackhuang.hmcl.ui.construct.AdvancedListItem;
 import org.jackhuang.hmcl.ui.construct.KLButton;
+import org.jackhuang.hmcl.ui.construct.KLSelectButton;
 import org.jackhuang.hmcl.ui.construct.DialogCloseEvent;
 import org.jackhuang.hmcl.ui.construct.MessageDialogPane;
 import org.jackhuang.hmcl.ui.decorator.DecoratorAnimatedPage;
@@ -163,14 +163,14 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// Reuses the launcher's short page-switch motion for preview changes.
     private static void animatePage(Node page) {
         page.setOpacity(0);
-        page.setTranslateX(16);
+        page.setTranslateX(900);
         javafx.animation.ParallelTransition transition = new javafx.animation.ParallelTransition(
-                new javafx.animation.FadeTransition(Duration.millis(180), page),
-                new javafx.animation.TranslateTransition(Duration.millis(180), page)
+                new javafx.animation.FadeTransition(Duration.millis(220), page),
+                new javafx.animation.TranslateTransition(Duration.millis(220), page)
         );
         ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setFromValue(0);
         ((javafx.animation.FadeTransition) transition.getChildren().get(0)).setToValue(1);
-        ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setFromX(16);
+        ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setFromX(900);
         ((javafx.animation.TranslateTransition) transition.getChildren().get(1)).setToX(0);
         transition.play();
     }
@@ -199,10 +199,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final JFXTextField searchField = new JFXTextField();
 
         /// Public gallery sort selector: newest or most liked.
-        private final JFXComboBox<String> sortBox = new JFXComboBox<>();
+        private final KLSelectButton<String> sortBox = new KLSelectButton<>();
 
         /// Public skin-model filter: all, Steve, or Alex.
-        private final JFXComboBox<String> modelBox = new JFXComboBox<>();
+        private final KLSelectButton<String> modelBox = new KLSelectButton<>();
 
         /// Active sort field: time or likes.
         private String sort = "time";
@@ -238,7 +238,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final JFXButton importCapeButton = KLButton.tonal(i18n("skin.library.import.cape"));
 
         /// Type filter for My skins.
-        private final JFXComboBox<String> myFilterBox = new JFXComboBox<>();
+        private final KLSelectButton<String> myFilterBox = new KLSelectButton<>();
 
         /// Current My skins filter: all, skin, or cape.
         private String myFilter = "all";
@@ -312,14 +312,15 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             HBox.setHgrow(searchBox, Priority.ALWAYS);
             searchBox.getChildren().setAll(searchField, searchButton);
 
-            sortBox.getItems().setAll(
+            sortBox.setItems(
                     i18n("skin.library.sort.time"),
                     i18n("skin.library.sort.likes"));
+            sortBox.setConverter(value -> value);
+            sortBox.setDescriptionConverter(value -> value.equals(i18n("skin.library.sort.likes"))
+                    ? i18n("skin.library.sort.likes.desc")
+                    : i18n("skin.library.sort.time.desc"));
             sortBox.setValue(i18n("skin.library.sort.time"));
-            sortBox.setPrefWidth(104);
-            sortBox.setMinHeight(44);
-            sortBox.setMaxHeight(44);
-            sortBox.setPrefHeight(44);
+            sortBox.setPrefWidth(116);
             sortBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null || mineMode)
                     return;
@@ -327,15 +328,18 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 reload();
             });
 
-            modelBox.getItems().setAll(
+            modelBox.setItems(
                     i18n("skin.library.model.all"),
                     "Steve",
                     "Alex");
+            modelBox.setConverter(value -> value);
+            modelBox.setDescriptionConverter(value -> switch (value) {
+                case "Steve" -> i18n("skin.library.model.steve.desc");
+                case "Alex" -> i18n("skin.library.model.alex.desc");
+                default -> i18n("skin.library.model.all.desc");
+            });
             modelBox.setValue(i18n("skin.library.model.all"));
-            modelBox.setPrefWidth(104);
-            modelBox.setMinHeight(44);
-            modelBox.setMaxHeight(44);
-            modelBox.setPrefHeight(44);
+            modelBox.setPrefWidth(116);
             modelBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null || mineMode)
                     return;
@@ -348,16 +352,15 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 reload();
             });
 
-            myFilterBox.getItems().setAll(
+            myFilterBox.setItems(
                     i18n("skin.library.all"),
                     i18n("skin.library.filter.skin"),
                     i18n("skin.library.filter.cape"),
                     i18n("skin.library.default"));
+            myFilterBox.setConverter(value -> value);
+            myFilterBox.setDescriptionConverter(value -> i18n("skin.library.filter.desc"));
             myFilterBox.setValue(i18n("skin.library.all"));
-            myFilterBox.setPrefWidth(116);
-            myFilterBox.setMinHeight(44);
-            myFilterBox.setMaxHeight(44);
-            myFilterBox.setPrefHeight(44);
+            myFilterBox.setPrefWidth(128);
             myFilterBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null)
                     return;
@@ -1549,8 +1552,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             download.getStyleClass().add("skin-toolbar-button");
             download.setOnAction(event -> owner.download(entry));
 
-            JFXComboBox<String> modelBox = new JFXComboBox<>();
-            modelBox.getItems().setAll("Steve", "Alex");
+            KLSelectButton<String> modelBox = new KLSelectButton<>();
+            modelBox.setItems("Steve", "Alex");
             modelBox.setValue(entry.isSlim() ? "Alex" : "Steve");
             modelBox.setPrefWidth(96);
             modelBox.setVisible(!entry.isCape());
