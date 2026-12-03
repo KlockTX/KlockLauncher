@@ -336,7 +336,7 @@
 }
 
 .skin-preview-page {
-    -fx-background-color: -monet-surface-container-low;
+    -fx-background-color: -monet-surface-container-lowest;
     -fx-alignment: center;
 }
 
