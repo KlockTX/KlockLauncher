@@ -9,13 +9,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.prefs.Preferences;
 
 import static org.jackhuang.hmcl.util.Pair.pair;
 
 /// Minimal LittleSkin device-code OAuth client.
 ///
 /// The client id is supplied externally (LittleSkin OAuth application), so the
-/// launcher never ships a shared secret. Tokens stay in memory for this session.
+/// launcher never ships a shared secret. Tokens are kept in user Preferences so
+/// a login survives a restart; refresh tokens are used when available.
 @NotNullByDefault
 public final class LittleSkinOAuth {
     /// LittleSkin device-code endpoint.
@@ -27,11 +29,17 @@ public final class LittleSkinOAuth {
     /// Minimum scopes for profile, closet, and player textures.
     private static final String SCOPE = "User.Read Closet.ReadWrite Player.ReadWrite offline_access";
 
+    /// User preferences backing the session.
+    private static final Preferences PREFS = Preferences.userNodeForPackage(LittleSkinOAuth.class);
+
     /// Current access token, or null when signed out.
-    private static @Nullable String accessToken;
+    private static @Nullable String accessToken = blankToNull(PREFS.get("accessToken", ""));
 
     /// Current refresh token, or null.
-    private static @Nullable String refreshToken;
+    private static @Nullable String refreshToken = blankToNull(PREFS.get("refreshToken", ""));
+
+    /// Epoch milliseconds when the access token expires, or 0 when unknown.
+    private static long expiresAt = PREFS.getLong("expiresAt", 0);
 
     /// Prevents instantiation.
     private LittleSkinOAuth() {
@@ -56,15 +64,59 @@ public final class LittleSkinOAuth {
         return accessToken != null;
     }
 
-    /// Returns the current access token, or null when signed out.
-    public static @Nullable String accessToken() {
+    /// Returns a usable access token, refreshing it when needed.
+    public static @Nullable String accessToken() throws IOException {
+        if (accessToken == null)
+            return null;
+        if (expiresAt == 0 || expiresAt > System.currentTimeMillis() + 60_000)
+            return accessToken;
+        if (refreshToken == null) {
+            signOut();
+            return null;
+        }
+
+        JsonObject response = HttpRequest.POST(TOKEN_URL)
+                .form(pair("client_id", clientId()),
+                        pair("grant_type", "refresh_token"),
+                        pair("refresh_token", refreshToken))
+                .accept("application/json")
+                .ignoreHttpCode()
+                .getJson(JsonObject.class);
+        if (response == null || !response.has("access_token")) {
+            signOut();
+            throw new IOException("LittleSkin token refresh failed");
+        }
+        saveSession(response);
         return accessToken;
     }
 
-    /// Clears the in-memory session.
+    /// Clears the persisted session.
     public static void signOut() {
         accessToken = null;
         refreshToken = null;
+        expiresAt = 0;
+        PREFS.remove("accessToken");
+        PREFS.remove("refreshToken");
+        PREFS.remove("expiresAt");
+    }
+
+    /// Stores a token response and persists the renewable session.
+    private static void saveSession(JsonObject response) {
+        accessToken = response.get("access_token").getAsString();
+        refreshToken = response.has("refresh_token") ? response.get("refresh_token").getAsString() : null;
+        long expiresIn = response.has("expires_in") ? response.get("expires_in").getAsLong() : 3600;
+        expiresAt = System.currentTimeMillis() + expiresIn * 1000L;
+        PREFS.put("accessToken", accessToken);
+        if (refreshToken == null)
+            PREFS.remove("refreshToken");
+        else
+            PREFS.put("refreshToken", refreshToken);
+        PREFS.putLong("expiresAt", expiresAt);
+    }
+
+    /// Converts blank preference values to null.
+    private static @Nullable String blankToNull(@Nullable String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     /// Requests a device code for the configured application.
@@ -105,9 +157,8 @@ public final class LittleSkinOAuth {
             if (response == null)
                 continue;
             if (response.has("access_token")) {
-                accessToken = response.get("access_token").getAsString();
-                refreshToken = response.has("refresh_token") ? response.get("refresh_token").getAsString() : null;
-                return new Token(accessToken, refreshToken);
+                saveSession(response);
+                return new Token(accessToken, refreshToken, expiresAt);
             }
             String error = response.has("error") ? response.get("error").getAsString() : "";
             switch (error.toLowerCase(Locale.ROOT)) {
@@ -127,6 +178,6 @@ public final class LittleSkinOAuth {
     }
 
     /// OAuth token returned after approval.
-    public record Token(String accessToken, @Nullable String refreshToken) {
+    public record Token(String accessToken, @Nullable String refreshToken, long expiresAt) {
     }
 }
