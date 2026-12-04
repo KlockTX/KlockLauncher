@@ -497,8 +497,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             grid.setVgap(14);
             grid.setPadding(new Insets(16, 20, 16, 20));
             setColumnCount(3);
-            scrollPane.widthProperty().addListener((observable, oldValue, newValue) ->
-                    setColumnCount(responsiveColumnCount(newValue.doubleValue())));
 
             grid.setMaxWidth(Double.MAX_VALUE);
 
@@ -598,7 +596,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                             return;
                         }
                         if (entries == null || entries.isEmpty()) {
-                            status.setText(i18n("skin.library.my_empty"));
+                            status.setText("");
                             return;
                         }
 
@@ -609,7 +607,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                                         || ("skin".equals(myFilter) && !entry.isCape()))
                                 .toList();
                         if (filtered.isEmpty()) {
-                            status.setText(i18n("skin.library.my_empty"));
+                            status.setText("");
                             return;
                         }
 
@@ -715,17 +713,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// Removes every skeleton placeholder from the grid.
         private void removeSkeletons() {
             grid.getChildren().removeIf(node -> node instanceof SkinSkeleton);
-        }
-
-        /// Chooses a column count for the available gallery width.
-        private static int responsiveColumnCount(double width) {
-            if (width < 560)
-                return 1;
-            if (width < 850)
-                return 2;
-            if (width < 1150)
-                return 3;
-            return 4;
         }
 
         /// Rebinds the grid to a new column count and reflows existing cards.

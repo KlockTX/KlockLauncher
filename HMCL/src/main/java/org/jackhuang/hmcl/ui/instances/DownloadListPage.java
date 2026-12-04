@@ -398,7 +398,7 @@ public class DownloadListPage extends Control implements DecoratorPage {
                         sortComboBox.getSelectionModel().selectedItemProperty()
                 ));
 
-                HBox actionsBox = new HBox(8);
+                javafx.scene.layout.FlowPane actionsBox = new javafx.scene.layout.FlowPane(8, 8);
                 GridPane.setColumnSpan(actionsBox, 4);
                 actionsBox.setAlignment(Pos.CENTER);
                 {
@@ -406,14 +406,16 @@ public class DownloadListPage extends Control implements DecoratorPage {
 
                     Holder<Runnable> changeButton = new Holder<>();
 
-                    JFXButton firstPageButton = FXUtils.newBorderButton(i18n("search.first_page"));
+                    JFXButton firstPageButton = org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("search.first_page"));
+                    firstPageButton.getStyleClass().add("pagination-button");
                     firstPageButton.setOnAction(event -> {
                         control.pageOffset.set(0);
                         searchAction.handle(event);
                         changeButton.value.run();
                     });
 
-                    JFXButton previousPageButton = FXUtils.newBorderButton(i18n("search.previous_page"));
+                    JFXButton previousPageButton = org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("search.previous_page"));
+                    previousPageButton.getStyleClass().add("pagination-button");
                     previousPageButton.setOnAction(event -> {
                         int pageOffset = control.pageOffset.get();
                         if (pageOffset > 0) {
@@ -429,7 +431,8 @@ public class DownloadListPage extends Control implements DecoratorPage {
                         return i18n("search.page_n", control.pageOffset.get() + 1, pageCount == -1 ? "-" : String.valueOf(pageCount));
                     }, control.pageOffset, control.pageCount));
 
-                    JFXButton nextPageButton = FXUtils.newBorderButton(i18n("search.next_page"));
+                    JFXButton nextPageButton = org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("search.next_page"));
+                    nextPageButton.getStyleClass().add("pagination-button");
                     nextPageButton.setOnAction(event -> {
                         int nv = control.pageOffset.get() + 1;
                         if (nv < control.pageCount.get()) {
@@ -439,7 +442,8 @@ public class DownloadListPage extends Control implements DecoratorPage {
                         }
                     });
 
-                    JFXButton lastPageButton = FXUtils.newBorderButton(i18n("search.last_page"));
+                    JFXButton lastPageButton = org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("search.last_page"));
+                    lastPageButton.getStyleClass().add("pagination-button");
                     lastPageButton.setOnAction(event -> {
                         control.pageOffset.set(control.pageCount.get() - 1);
                         searchAction.handle(event);
@@ -487,7 +491,8 @@ public class DownloadListPage extends Control implements DecoratorPage {
                     Pane placeholder = new Pane();
                     HBox.setHgrow(placeholder, Priority.SOMETIMES);
 
-                    JFXButton searchButton = FXUtils.newRaisedButton(i18n("search"));
+                    JFXButton searchButton = org.jackhuang.hmcl.ui.construct.KLButton.primary(i18n("search"));
+                    searchButton.getStyleClass().add("pagination-button");
                     searchButton.setOnAction(searchAction);
 
                     actions.appendList(FXCollections.observableArrayList(firstPageButton, previousPageButton, pageDescription, nextPageButton, lastPageButton, placeholder, searchButton));

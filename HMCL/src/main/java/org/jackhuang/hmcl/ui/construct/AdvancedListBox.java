@@ -5,6 +5,7 @@ package org.jackhuang.hmcl.ui.construct;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -32,6 +33,15 @@ public class AdvancedListBox extends ScrollPane {
         setVbarPolicy(ScrollBarPolicy.NEVER);
 
         container.getStyleClass().add("advanced-list-box-content");
+
+        // A short sidebar must not scroll merely because its bottom padding is
+        // a few pixels taller than the viewport. Long sidebars still scroll.
+        addEventFilter(ScrollEvent.SCROLL, event -> {
+            double contentHeight = container.getBoundsInLocal().getHeight();
+            double viewportHeight = getViewportBounds().getHeight();
+            if (viewportHeight > 0 && contentHeight <= viewportHeight + 1)
+                event.consume();
+        });
     }
 
     public AdvancedListBox add(Node child) {
