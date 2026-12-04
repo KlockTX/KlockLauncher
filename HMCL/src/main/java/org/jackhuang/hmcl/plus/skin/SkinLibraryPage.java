@@ -1666,7 +1666,21 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 }
             });
 
-            actions.getChildren().setAll(replace, edit, download, apply);
+            JFXButton closet = KLButton.text(i18n("skin.library.closet.add"));
+            closet.setVisible(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
+            closet.setManaged(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
+            closet.setOnAction(event -> Task.supplyAsync(() -> {
+                LittleSkinClosetClient.add(entry.tid());
+                return null;
+            }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
+                if (exception == null)
+                    Controllers.showToast(i18n("skin.library.closet.added"));
+                else
+                    Controllers.dialog(i18n("skin.library.closet.add_failed") + "\n" + exception.getMessage(),
+                            null, MessageDialogPane.MessageType.ERROR);
+            }).start());
+
+            actions.getChildren().setAll(replace, edit, closet, download, apply);
             actions.setAlignment(Pos.CENTER);
             actions.getStyleClass().add("skin-preview-actions");
 

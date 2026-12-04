@@ -11,10 +11,9 @@ import org.jackhuang.hmcl.task.Schedulers;
 import org.jackhuang.hmcl.task.Task;
 import org.jackhuang.hmcl.ui.Controllers;
 import org.jackhuang.hmcl.ui.construct.DialogCloseEvent;
+import org.jackhuang.hmcl.ui.construct.MessageDialogPane;
 import org.jackhuang.hmcl.ui.construct.KLButton;
 import org.jetbrains.annotations.NotNullByDefault;
-
-import java.util.List;
 
 import static org.jackhuang.hmcl.util.i18n.I18n.i18n;
 
@@ -25,7 +24,7 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
     private final Label status = new Label();
 
     /// Closet rows rendered as text.
-    private final ListView<String> list = new ListView<>();
+    private final ListView<LittleSkinClosetClient.ClosetEntry> list = new ListView<>();
 
     /// Builds the closet dialog.
     public LittleSkinClosetDialog() {
@@ -46,9 +45,19 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
             return;
         }
 
+        list.setCellFactory(view -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(LittleSkinClosetClient.ClosetEntry item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.tid() + "  " + item.name());
+            }
+        });
+
         KLButton refresh = KLButton.tonal(i18n("button.refresh"));
         refresh.setOnAction(event -> load());
-        setActions(refresh, close);
+        KLButton delete = KLButton.danger(i18n("skin.library.closet.delete"));
+        delete.setOnAction(event -> deleteSelected());
+        setActions(delete, refresh, close);
         load();
     }
 
@@ -61,11 +70,28 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
                         status.setText(i18n("skin.library.closet.failed") + "\n" + exception.getMessage());
                         return;
                     }
-                    List<String> rows = entries.stream()
-                            .map(entry -> entry.tid() + "  " + entry.name())
-                            .toList();
-                    list.getItems().setAll(rows);
-                    status.setText(i18n("skin.library.closet.count", rows.size()));
+                    list.getItems().setAll(entries);
+                    status.setText(i18n("skin.library.closet.count", entries.size()));
                 }).start();
+    }
+
+    /// Deletes the selected closet entry after confirmation.
+    private void deleteSelected() {
+        LittleSkinClosetClient.ClosetEntry selected = list.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            status.setText(i18n("skin.library.closet.select"));
+            return;
+        }
+        Controllers.confirm(i18n("skin.library.closet.delete.confirm", selected.name()),
+                i18n("skin.library.closet.delete"), MessageDialogPane.MessageType.WARNING,
+                () -> Task.supplyAsync(() -> {
+                    LittleSkinClosetClient.delete(selected.tid());
+                    return null;
+                }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
+                    if (exception != null)
+                        status.setText(i18n("skin.library.closet.failed") + "\n" + exception.getMessage());
+                    else
+                        load();
+                }).start(), null);
     }
 }
