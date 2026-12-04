@@ -32,6 +32,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Popup;
 import javafx.util.Duration;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.offline.OfflineAccount;
@@ -50,6 +51,7 @@ import org.jackhuang.hmcl.util.skin.NormalizedSkin;
 import org.jackhuang.hmcl.ui.construct.AdvancedListItem;
 import org.jackhuang.hmcl.ui.construct.KLButton;
 import org.jackhuang.hmcl.ui.construct.KLSelectButton;
+import org.jackhuang.hmcl.ui.construct.KLSelectItem;
 import org.jackhuang.hmcl.ui.construct.DialogCloseEvent;
 import org.jackhuang.hmcl.ui.construct.MessageDialogPane;
 import org.jackhuang.hmcl.ui.decorator.DecoratorAnimatedPage;
@@ -334,11 +336,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// Pagination row placed after the last card.
         private final HBox pagination = new HBox(10);
 
-        /// Import buttons shown only in the My skins view.
-        private final JFXButton importSkinButton = KLButton.tonal(i18n("skin.library.import.skin"));
+        /// Combined import button shown only in the My skins view.
+        private final KLButton importButton = KLButton.icon(
+                SVG.ADD, i18n("skin.library.import"), KLButton.Variant.TONAL);
 
-        /// Import button for local cape files.
-        private final JFXButton importCapeButton = KLButton.tonal(i18n("skin.library.import.cape"));
+        /// Popup offering skin or cape import.
+        private final Popup importPopup = new Popup();
 
         /// Type filter for My skins.
         private final KLSelectButton<String> myFilterBox = new KLSelectButton<>();
@@ -347,7 +350,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private String myFilter = "all";
 
         /// Group of import controls.
-        private final HBox importActions = new HBox(6, myFilterBox, importSkinButton, importCapeButton);
+        private final HBox importActions = new HBox(6, myFilterBox, importButton);
 
         /// Status text for loading, empty, and error states.
         private final Label status = new Label();
@@ -480,16 +483,19 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 if (mineMode)
                     loadMine();
             });
-            importSkinButton.setMinWidth(110);
-            importCapeButton.setMinWidth(110);
-            importSkinButton.setOnAction(event -> importLocal(false));
-            importCapeButton.setOnAction(event -> importLocal(true));
+            importButton.setMinSize(40, 40);
+            importButton.setPrefSize(40, 40);
+            importButton.setMaxSize(40, 40);
+            importButton.getStyleClass().add("skin-import-button");
+            importPopup.setAutoHide(true);
+            importPopup.setHideOnEscape(true);
+            importButton.setOnAction(event -> showImportMenu());
 
             importActions.setAlignment(Pos.CENTER);
             importActions.setMinHeight(40);
             importActions.setMaxHeight(40);
-            importActions.setMinWidth(230);
-            importActions.setPrefWidth(230);
+            importActions.setMinWidth(150);
+            importActions.setPrefWidth(150);
             importActions.setVisible(false);
             importActions.setManaged(false);
 
@@ -555,6 +561,33 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             }
             this.filter = filter;
             reload();
+        }
+
+        /// Opens the compact import menu under the plus button.
+        private void showImportMenu() {
+            if (importPopup.isShowing()) {
+                importPopup.hide();
+                return;
+            }
+            var skinItem = importMenuItem(i18n("skin.library.import.skin"), false);
+            var capeItem = importMenuItem(i18n("skin.library.import.cape"), true);
+            VBox menu = new VBox(2, skinItem, capeItem);
+            menu.getStyleClass().add("kl-select-popup");
+            importPopup.getContent().setAll(menu);
+            var bounds = importButton.localToScreen(importButton.getBoundsInLocal());
+            if (bounds != null)
+                importPopup.show(importButton.getScene().getWindow(), bounds.getMinX(), bounds.getMaxY() + 4);
+        }
+
+        /// Creates one import menu row.
+        private KLSelectItem importMenuItem(String title, boolean cape) {
+            KLSelectItem item = new KLSelectItem();
+            item.setTitle(title);
+            item.setOnMouseClicked(event -> {
+                importPopup.hide();
+                importLocal(cape);
+            });
+            return item;
         }
 
         /// Switches to the locally saved skins and capes.

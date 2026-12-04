@@ -673,6 +673,16 @@
     -fx-background-color: -monet-surface-container-lowest;
 }
 
+.skin-import-button {
+    -fx-background-color: -monet-surface-container-high;
+    -fx-background-radius: 999px;
+    -fx-text-fill: -monet-primary;
+}
+
+.skin-import-button .svg {
+    -fx-fill: -monet-primary;
+}
+
 .skin-search-button.kl-button {
     -fx-min-width: 36px;
     -fx-max-width: 36px;
