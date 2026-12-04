@@ -3,6 +3,8 @@
 package org.jackhuang.hmcl.ui.construct;
 
 import com.jfoenix.controls.JFXButton;
+import javafx.scene.control.ContentDisplay;
+import org.jackhuang.hmcl.ui.SVG;
 import org.jetbrains.annotations.NotNullByDefault;
 
 /// KlockLauncher button factory for consistent primary, tonal, text, and danger actions.
@@ -48,5 +50,17 @@ public final class KLButton extends JFXButton {
     /// Creates a destructive action.
     public static KLButton danger(String text) {
         return new KLButton(text, Variant.DANGER);
+    }
+
+    /// Creates a compact icon-only action with an accessible label.
+    public static KLButton icon(SVG icon, String accessibleText, Variant variant) {
+        KLButton button = new KLButton("", variant);
+        button.setGraphic(icon.createIcon(18));
+        button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        button.setAccessibleText(accessibleText);
+        button.setMinSize(36, 36);
+        button.setPrefSize(36, 36);
+        button.setMaxSize(36, 36);
+        return button;
     }
 }

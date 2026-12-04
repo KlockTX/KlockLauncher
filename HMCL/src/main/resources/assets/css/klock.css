@@ -377,6 +377,9 @@
 .skin-search-button {
     -fx-background-color: -monet-primary;
     -fx-background-radius: 999px;
+    -fx-min-width: 36px;
+    -fx-max-width: 36px;
+    -fx-pref-width: 36px;
     -fx-min-height: 36px;
     -fx-max-height: 36px;
     -fx-pref-height: 36px;
@@ -516,6 +519,12 @@
 .skin-card-remove {
     -fx-background-color: -monet-surface-container-lowest;
     -fx-background-radius: 999px;
+    -fx-min-width: 24px;
+    -fx-max-width: 24px;
+    -fx-pref-width: 24px;
+    -fx-min-height: 24px;
+    -fx-max-height: 24px;
+    -fx-pref-height: 24px;
     -fx-padding: 3;
     -fx-opacity: 0.82;
 }

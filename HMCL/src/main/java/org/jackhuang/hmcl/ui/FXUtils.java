@@ -103,6 +103,16 @@ import static org.jackhuang.hmcl.util.i18n.I18n.i18n;
 import static org.jackhuang.hmcl.util.logging.Logger.LOG;
 
 public final class FXUtils {
+    /// Small LRU cache of decoded remote images, keyed by URL and requested size.
+    private static final int REMOTE_IMAGE_CACHE_SIZE = 32;
+
+    /// Access-ordered cache shared by all remote preview images.
+    private static final Map<String, Image> REMOTE_IMAGE_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Image> eldest) {
+            return size() > REMOTE_IMAGE_CACHE_SIZE;
+        }
+    };
     private FXUtils() {
     }
 
@@ -933,10 +943,20 @@ public final class FXUtils {
     }
 
     public static ObservableValue<Image> newRemoteImage(String url, int requestedWidth, int requestedHeight, boolean preserveRatio, boolean smooth) {
+        String key = url + "#" + requestedWidth + "x" + requestedHeight + "/" + preserveRatio + "/" + smooth;
+        synchronized (REMOTE_IMAGE_CACHE) {
+            Image cached = REMOTE_IMAGE_CACHE.get(key);
+            if (cached != null)
+                return new SimpleObjectProperty<>(cached);
+        }
+
         var image = new SimpleObjectProperty<Image>();
         getRemoteImageTask(url, requestedWidth, requestedHeight, preserveRatio, smooth)
                 .whenComplete(Schedulers.javafx(), (result, exception) -> {
                     if (exception == null) {
+                        synchronized (REMOTE_IMAGE_CACHE) {
+                            REMOTE_IMAGE_CACHE.put(key, result);
+                        }
                         image.set(result);
                     } else {
                         LOG.warning("An exception encountered while loading remote image: " + url, exception);

@@ -322,10 +322,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final ScrollPane scrollPane = new ScrollPane();
 
         /// Previous-page control shown at the bottom of the gallery.
-        private final JFXButton previousButton = new JFXButton(i18n("skin.library.previous"));
+        private final JFXButton previousButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.tonal(i18n("skin.library.previous"));
 
         /// Next-page control shown at the bottom of the gallery.
-        private final JFXButton nextButton = new JFXButton(i18n("skin.library.next"));
+        private final JFXButton nextButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.tonal(i18n("skin.library.next"));
 
         /// Current page label shown between the paging controls.
         private final Label pageLabel = new Label();
@@ -352,7 +354,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final Label status = new Label();
 
         /// Retry action shown after a failed list request.
-        private final JFXButton retryButton = new JFXButton(i18n("skin.library.retry"));
+        private final JFXButton retryButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("skin.library.retry"));
 
         /// One-based page currently displayed.
         private int currentPage = 1;
@@ -397,16 +400,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             HBox.setHgrow(searchField, Priority.ALWAYS);
             searchField.setOnAction(event -> reload());
 
-            JFXButton searchButton = new JFXButton();
-            searchButton.getStyleClass().add("jfx-button-raised");
-            searchButton.setGraphic(SVG.SEARCH.createIcon(18));
-            searchButton.setAccessibleText(i18n("skin.library.search.action"));
-            searchButton.setMinWidth(36);
-            searchButton.setMaxWidth(36);
-            searchButton.setPrefWidth(36);
-            searchButton.setMinHeight(36);
-            searchButton.setMaxHeight(36);
-            searchButton.setPrefHeight(36);
+            org.jackhuang.hmcl.ui.construct.KLButton searchButton =
+                    org.jackhuang.hmcl.ui.construct.KLButton.icon(
+                            SVG.SEARCH, i18n("skin.library.search.action"),
+                            org.jackhuang.hmcl.ui.construct.KLButton.Variant.PRIMARY);
             searchButton.getStyleClass().add("skin-search-button");
             searchButton.setOnAction(event -> reload());
 
@@ -1203,10 +1200,14 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             if (owner.mineMode && entry.tid() > 0) {
                 StackPane previewHolder = new StackPane(previewNode);
-                JFXButton removeButton = new JFXButton();
+                JFXButton removeButton = org.jackhuang.hmcl.ui.construct.KLButton.icon(
+                        SVG.DELETE, i18n("skin.library.remove"),
+                        org.jackhuang.hmcl.ui.construct.KLButton.Variant.TEXT);
                 removeButton.setGraphic(SVG.DELETE.createIcon(14));
+                removeButton.setMinSize(24, 24);
+                removeButton.setPrefSize(24, 24);
+                removeButton.setMaxSize(24, 24);
                 removeButton.getStyleClass().add("skin-card-remove");
-                removeButton.setAccessibleText(i18n("skin.library.remove"));
                 FXUtils.installFastTooltip(removeButton, i18n("skin.library.remove"));
                 removeButton.setOnAction(event -> owner.remove(entry));
                 StackPane.setAlignment(removeButton, Pos.TOP_RIGHT);
@@ -1300,16 +1301,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             query.setPromptText(i18n("skin.library.find_player.prompt"));
             query.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(query, Priority.ALWAYS);
-            JFXButton search = new JFXButton();
-            search.getStyleClass().addAll("jfx-button-raised", "skin-search-button");
-            search.setGraphic(SVG.SEARCH.createIcon(18));
-            search.setAccessibleText(i18n("skin.library.search.action"));
-            search.setMinWidth(36);
-            search.setMaxWidth(36);
-            search.setPrefWidth(36);
-            search.setMinHeight(36);
-            search.setMaxHeight(36);
-            search.setPrefHeight(36);
+            JFXButton search = org.jackhuang.hmcl.ui.construct.KLButton.icon(
+                    SVG.SEARCH, i18n("skin.library.search.action"),
+                    org.jackhuang.hmcl.ui.construct.KLButton.Variant.PRIMARY);
+            search.getStyleClass().add("skin-search-button");
             search.setOnAction(event -> search());
 
             HBox searchBox = new HBox(4, query, search);
@@ -1476,8 +1471,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             query.getStyleClass().add("skin-player-query");
             query.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(query, Priority.ALWAYS);
-            JFXButton search = new JFXButton(i18n("skin.library.search.action"));
-            search.getStyleClass().add("jfx-button-raised");
+            JFXButton search = org.jackhuang.hmcl.ui.construct.KLButton.primary(i18n("skin.library.search.action"));
             search.setOnAction(event -> search());
             HBox searchRow = new HBox(8, query, search);
             searchRow.setAlignment(Pos.CENTER_LEFT);
@@ -1611,7 +1605,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final Label state = new Label();
 
         /// Retry action shown after a load failure.
-        private final JFXButton retry = new JFXButton(i18n("skin.library.retry"));
+        private final JFXButton retry =
+                org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("skin.library.retry"));
 
         /// Monotonic preview request token.
         private long generation;
