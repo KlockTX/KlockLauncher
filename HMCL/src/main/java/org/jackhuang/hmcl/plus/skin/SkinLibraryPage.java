@@ -24,7 +24,6 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -390,9 +389,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             // Keep the vertical scrollbar at the window edge; the card grid
             // gets its own right inset below so content never sits behind it.
             setPadding(new Insets(20, 0, 20, 0));
-            FlowPane toolbar = new FlowPane(8, 8);
-            toolbar.setPrefWrapLength(1000);
+            HBox toolbar = new HBox(8);
             toolbar.setAlignment(Pos.CENTER_LEFT);
+            toolbar.setFillHeight(false);
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");
 

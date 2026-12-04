@@ -427,7 +427,7 @@
 .kl-select-item {
     -fx-background-color: transparent;
     -fx-background-radius: 10;
-    -fx-background-insets: 0 8 0 8;
+    -fx-background-insets: 0 4 0 4;
     -fx-padding: 10 14 10 14;
     -fx-cursor: hand;
 }
@@ -518,7 +518,7 @@
 }
 
 .skin-card-secondary {
-    -fx-background-color: -monet-surface-container-low;
+    -fx-background-color: -monet-surface-container-lowest;
     -fx-text-fill: -monet-on-surface;
     -fx-background-radius: 8;
 }
