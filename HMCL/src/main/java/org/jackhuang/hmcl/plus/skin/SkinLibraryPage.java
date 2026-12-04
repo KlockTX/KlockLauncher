@@ -172,11 +172,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             double width = contentHost.getWidth();
             double height = contentHost.getHeight();
             overlay.resizeRelocate(0, 0, width, height);
-            double cardX = Math.max(0, (width - 680) / 2);
-            double cardHeight = Math.max(560, height - 32);
-            double cardY = Math.max(0, (height - cardHeight) / 2);
-            card.resize(680, cardHeight);
-            card.relocate(cardX, cardY);
+            card.resize(width, height);
+            card.relocate(0, 0);
             actions.autosize();
             actions.resizeRelocate((width - actions.prefWidth(-1)) / 2, height - 64, actions.prefWidth(-1), 40);
             source.autosize();
