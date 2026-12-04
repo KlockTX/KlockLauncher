@@ -152,7 +152,7 @@
 .card,
 .card-no-padding,
 .card-non-transparent {
-    -fx-background-color: -monet-surface-container-lowest;
+    -fx-background-color: -monet-surface-container-low;
     -fx-background-radius: 12;
     -fx-border-width: 0;
     -fx-effect: null;
