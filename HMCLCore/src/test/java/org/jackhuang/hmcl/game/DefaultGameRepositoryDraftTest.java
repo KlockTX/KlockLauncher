@@ -131,7 +131,7 @@ public final class DefaultGameRepositoryDraftTest {
         GameInstanceManifest manifest = new GameInstanceManifest(id).withMainClass("example.Main");
         Path manifestFile = repository.getLayout().getInstanceJson(id);
         Path instanceRoot = repository.getLayout().getInstanceRoot(id);
-        Path draftStorage = tempDirectory.resolve(".hmcl").resolve("repository-drafts");
+        Path draftStorage = tempDirectory.resolve(".kl").resolve("repository-drafts");
 
         try (DefaultGameRepositoryDraft draft = repository.openDraft()) {
             draft.put(manifest);
