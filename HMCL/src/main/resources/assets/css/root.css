@@ -206,11 +206,15 @@
 }
 
 .game-directory-list-item > .rippler-container > .two-line-list-item {
-    -fx-padding: 8 0 8 16;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0 8 0 8;
 }
 
 .game-directory-list-item:selected > .rippler-container > .two-line-list-item {
     -fx-background-color: -monet-secondary-container-transparent-50;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0 8 0 8;
 }
 
 .game-directory-list-item:selected > .rippler-container > .two-line-list-item > .title {

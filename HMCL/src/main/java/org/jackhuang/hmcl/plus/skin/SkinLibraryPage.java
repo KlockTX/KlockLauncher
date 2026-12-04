@@ -411,8 +411,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             searchBox.setAlignment(Pos.CENTER_LEFT);
             searchBox.getStyleClass().add("skin-search-box");
             HBox.setHgrow(searchBox, Priority.ALWAYS);
-            searchBox.setMinWidth(180);
-            searchBox.setPrefWidth(260);
+            searchBox.setMinWidth(220);
+            searchBox.setPrefWidth(300);
+            searchBox.setMaxWidth(300);
             searchBox.getChildren().setAll(searchField, searchButton);
 
             sortBox.setItems(
@@ -485,8 +486,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importCapeButton.setOnAction(event -> importLocal(true));
 
             importActions.setAlignment(Pos.CENTER);
-            importActions.setMinHeight(44);
-            importActions.setMaxHeight(44);
+            importActions.setMinHeight(40);
+            importActions.setMaxHeight(40);
             importActions.setVisible(false);
             importActions.setManaged(false);
 

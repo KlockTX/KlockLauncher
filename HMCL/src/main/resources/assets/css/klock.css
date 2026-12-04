@@ -323,11 +323,12 @@
 
 .skin-search-box {
     -fx-background-color: -monet-surface-container-lowest;
-    -fx-background-radius: 999px;
-    -fx-border-color: -monet-outline;
-    -fx-border-radius: 999px;
-    -fx-border-width: 1;
-    -fx-padding: 4 4 4 16;
+    -fx-background-radius: 10px;
+    -fx-border-width: 0;
+    -fx-padding: 4 4 4 12;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
 }
 
 .skin-search-box .jfx-text-field {
