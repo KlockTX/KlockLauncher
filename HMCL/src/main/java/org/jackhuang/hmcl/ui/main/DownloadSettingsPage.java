@@ -51,10 +51,12 @@ public class DownloadSettingsPage extends StackPane {
     private void runDownloadSourceSpeedTest(JFXButton button) {
         button.setDisable(true);
         button.setText(i18n("settings.launcher.download.speed_testing"));
-        Task.supplyAsync(() -> {
-            long official = ping("https://launchermeta.mojang.com/mc/game/version_manifest.json");
-            long mirror = ping("https://bmclapi2.bangbang93.com/mc/game/version_manifest.json");
-            return new SpeedTestResult(official, mirror);
+        Task.supplyAsync(Schedulers.io(), () -> {
+            var officialFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> ping("https://launchermeta.mojang.com/mc/game/version_manifest.json"), Schedulers.io());
+            var mirrorFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> ping("https://bmclapi2.bangbang93.com/mc/game/version_manifest.json"), Schedulers.io());
+            return new SpeedTestResult(officialFuture.join(), mirrorFuture.join());
         }).whenComplete(Schedulers.javafx(), (SpeedTestResult result, @Nullable Exception exception) -> {
             button.setDisable(false);
             button.setText(i18n("settings.launcher.download.speed_test"));

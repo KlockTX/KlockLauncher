@@ -47,6 +47,7 @@ public final class Metadata {
     public static final String MANUAL_UPDATE_URL = REPOSITORY_URL + "/releases";
 
     public static final String DOCS_URL = REPOSITORY_URL + "/blob/main/README.md";
+    public static final String HELP_URL = "https://docs.hmcl.net";
     public static final String CONTACT_URL = REPOSITORY_URL + "/issues";
     public static final String CHANGELOG_URL = REPOSITORY_URL + "/releases";
     public static final String EULA_URL = REPOSITORY_URL + "/blob/main/LICENSE";
