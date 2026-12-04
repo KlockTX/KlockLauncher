@@ -56,6 +56,11 @@ public final class LittleSkinOAuth {
         return accessToken != null;
     }
 
+    /// Returns the current access token, or null when signed out.
+    public static @Nullable String accessToken() {
+        return accessToken;
+    }
+
     /// Clears the in-memory session.
     public static void signOut() {
         accessToken = null;

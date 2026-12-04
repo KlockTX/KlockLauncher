@@ -160,8 +160,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
         getSidebar().startCategory(i18n("skin.library.browse"));
         getSidebar().add(skinFilter).add(capeFilter).add(playerFilter);
+        AdvancedListItem littleSkin = filterItem(i18n("skin.library.littleskin_login"));
+        littleSkin.setOnAction(event -> Controllers.dialog(LittleSkinOAuth.isSignedIn()
+                ? new LittleSkinClosetDialog()
+                : new LittleSkinLoginDialog()));
         getSidebar().startCategory(i18n("skin.library.mine"));
-        getSidebar().add(myFilter);
+        getSidebar().add(myFilter).add(littleSkin);
         setContent(contentHost);
     }
 
@@ -385,6 +389,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             searchBox.setAlignment(Pos.CENTER_LEFT);
             searchBox.getStyleClass().add("skin-search-box");
             HBox.setHgrow(searchBox, Priority.ALWAYS);
+            searchBox.setMinWidth(180);
             searchBox.getChildren().setAll(searchField, searchButton);
 
             sortBox.setItems(
@@ -396,6 +401,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                     : i18n("skin.library.sort.time.desc"));
             sortBox.setValue(i18n("skin.library.sort.time"));
             sortBox.setPrefWidth(116);
+            sortBox.setMinWidth(116);
             sortBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null || mineMode)
                     return;
@@ -415,6 +421,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             });
             modelBox.setValue(i18n("skin.library.model.all"));
             modelBox.setPrefWidth(116);
+            modelBox.setMinWidth(116);
             modelBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null || mineMode)
                     return;
@@ -436,6 +443,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             myFilterBox.setDescriptionConverter(value -> i18n("skin.library.filter.desc"));
             myFilterBox.setValue(i18n("skin.library.all"));
             myFilterBox.setPrefWidth(128);
+            myFilterBox.setMinWidth(128);
             myFilterBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null)
                     return;
@@ -452,9 +460,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             });
             importSkinButton.setOnAction(event -> importLocal(false));
             importCapeButton.setOnAction(event -> importLocal(true));
-            JFXButton littleSkinLogin = KLButton.tonal(i18n("skin.library.littleskin_login"));
-            littleSkinLogin.setOnAction(event -> Controllers.dialog(new LittleSkinLoginDialog()));
-            importActions.getChildren().add(littleSkinLogin);
+
             importActions.setAlignment(Pos.CENTER);
             importActions.setMinHeight(44);
             importActions.setMaxHeight(44);
