@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.prefs.Preferences;
 
 import static org.jackhuang.hmcl.util.Pair.pair;
@@ -143,10 +144,17 @@ public final class LittleSkinOAuth {
 
     /// Polls until the user approves the device code or the code expires.
     public static Token poll(DeviceCode code) throws IOException, InterruptedException {
+        return poll(code, () -> false);
+    }
+
+    /// Polls until approval, expiry, or the caller closes the login dialog.
+    public static Token poll(DeviceCode code, BooleanSupplier cancelled) throws IOException, InterruptedException {
         long deadline = System.nanoTime() + code.expiresIn() * 1_000_000_000L;
         long interval = Math.max(1, code.interval());
         while (System.nanoTime() < deadline) {
             Thread.sleep(interval * 1000L);
+            if (cancelled.getAsBoolean())
+                throw new InterruptedException("LittleSkin login dialog closed");
             JsonObject response = HttpRequest.POST(TOKEN_URL)
                     .form(pair("client_id", clientId()),
                             pair("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),

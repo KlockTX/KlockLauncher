@@ -22,9 +22,12 @@ public final class LittleSkinLoginDialog extends JFXDialogLayout {
     /// Status text updated by the login flow.
     private final Label status = new Label();
 
+    /// Set when the dialog closes, stopping the device-code poll.
+    private volatile boolean closed;
+
     /// Builds the login dialog.
     public LittleSkinLoginDialog() {
-        setHeading(new Label(i18n("skin.library.littleskin_login")));
+        setHeading(new Label(i18n("skin.library.littleskin.title")));
         status.setWrapText(true);
         VBox body = new VBox(10, status);
         body.setPadding(new Insets(8));
@@ -33,6 +36,7 @@ public final class LittleSkinLoginDialog extends JFXDialogLayout {
 
         KLButton close = KLButton.text(i18n("button.ok"));
         close.setOnAction(event -> fireEvent(new DialogCloseEvent()));
+        addEventHandler(DialogCloseEvent.CLOSE, event -> closed = true);
         setActions(close);
 
         if (!LittleSkinOAuth.isConfigured()) {
@@ -49,8 +53,10 @@ public final class LittleSkinLoginDialog extends JFXDialogLayout {
                     }
                     status.setText(i18n("skin.library.littleskin.code", code.userCode(), code.verificationUri()));
                     FXUtils.openLink(code.verificationUri());
-                    Task.supplyAsync(Schedulers.io(), () -> LittleSkinOAuth.poll(code))
+                    Task.supplyAsync(Schedulers.io(), () -> LittleSkinOAuth.poll(code, () -> closed))
                             .whenComplete(Schedulers.javafx(), (token, pollException) -> {
+                                if (closed)
+                                    return;
                                 if (pollException == null) {
                                     status.setText(i18n("skin.library.littleskin.success"));
                                     Controllers.showToast(i18n("skin.library.littleskin.success"));

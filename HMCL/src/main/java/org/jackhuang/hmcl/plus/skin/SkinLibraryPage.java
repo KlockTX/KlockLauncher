@@ -1220,10 +1220,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final SkinCanvas canvas = new SkinCanvas(TexturesLoader.getDefaultSkinImage(), 280, 280, true);
 
         /// Save action.
-        private final JFXButton saveButton = new JFXButton(i18n("skin.library.save_to_my"));
+        private final org.jackhuang.hmcl.ui.construct.KLButton saveButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.primary(i18n("skin.library.save_to_my"));
 
         /// Download action.
-        private final JFXButton downloadButton = new JFXButton(i18n("skin.library.download"));
+        private final org.jackhuang.hmcl.ui.construct.KLButton downloadButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.tonal(i18n("skin.library.download"));
 
         /// Resolved profile.
         private @Nullable MinecraftSkinLookup.ProfileSkin profile;
@@ -1271,10 +1273,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             preview.setPrefSize(280, 280);
             preview.setMaxSize(280, 280);
 
-            saveButton.getStyleClass().add("jfx-button-raised");
             saveButton.setDisable(true);
             saveButton.setOnAction(event -> save());
-            downloadButton.getStyleClass().add("skin-toolbar-button");
             downloadButton.setDisable(true);
             downloadButton.setOnAction(event -> download());
             HBox actions = new HBox(10, downloadButton, saveButton);
@@ -1394,10 +1394,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final SkinCanvas canvas = new SkinCanvas(TexturesLoader.getDefaultSkinImage(), 320, 320, true);
 
         /// Save-to-My-skins action.
-        private final JFXButton saveButton = new JFXButton(i18n("skin.library.save_to_my"));
+        private final org.jackhuang.hmcl.ui.construct.KLButton saveButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.primary(i18n("skin.library.save_to_my"));
 
         /// Download PNG action.
-        private final JFXButton downloadButton = new JFXButton(i18n("skin.library.download"));
+        private final org.jackhuang.hmcl.ui.construct.KLButton downloadButton =
+                org.jackhuang.hmcl.ui.construct.KLButton.tonal(i18n("skin.library.download"));
 
         /// Current resolved profile.
         private @Nullable MinecraftSkinLookup.ProfileSkin profile;
@@ -1431,15 +1433,14 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             preview.setPrefSize(260, 260);
             setBody(new VBox(8, searchRow, status, preview));
 
-            JFXButton close = new JFXButton(i18n("button.ok"));
+            org.jackhuang.hmcl.ui.construct.KLButton close =
+                    org.jackhuang.hmcl.ui.construct.KLButton.text(i18n("button.ok"));
             close.getStyleClass().add("dialog-cancel");
             close.setOnAction(event -> fireEvent(new DialogCloseEvent()));
 
-            saveButton.getStyleClass().add("jfx-button-raised");
             saveButton.setDisable(true);
             saveButton.setOnAction(event -> save());
 
-            downloadButton.getStyleClass().add("skin-toolbar-button");
             downloadButton.setDisable(true);
             downloadButton.setOnAction(event -> download());
 
@@ -1560,29 +1561,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// Monotonic preview request token.
         private long generation;
 
-        /// Replaces the local texture file and refreshes the preview.
-        private void replaceTexture() {
-            @Nullable String localPath = entry.localPath();
-            if (localPath == null)
-                return;
-            var chooser = new FileChooser();
-            chooser.setTitle(i18n("skin.library.replace_texture"));
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG", "*.png"));
-            @Nullable Path selected = Controllers.showOpenDialog(chooser);
-            if (selected == null)
-                return;
-            try (InputStream input = Files.newInputStream(selected)) {
-                Image image = new Image(input);
-                if (image.isError())
-                    throw new IOException("Invalid image");
-                Files.copy(selected, Path.of(localPath), StandardCopyOption.REPLACE_EXISTING);
-                loadTexture();
-                Controllers.showToast(i18n("skin.library.texture_replaced"));
-            } catch (IOException e) {
-                Controllers.dialog(i18n("skin.library.replace_failed"), null, MessageDialogPane.MessageType.ERROR);
-            }
-        }
-
         /// Action row shown in the detail page, outside the card content.
         private final HBox actions = new HBox(10);
 
@@ -1657,23 +1635,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             apply.setMaxWidth(140);
             apply.setOnAction(event -> owner.apply(entry, entry.isSlim()));
 
-            JFXButton replace = KLButton.text(i18n("skin.library.replace_texture"));
-            replace.setVisible(entry.localPath() != null);
-            replace.setManaged(entry.localPath() != null);
-            replace.setOnAction(event -> replaceTexture());
-
-            JFXButton edit = KLButton.text(i18n("skin.library.edit_texture"));
-            edit.setVisible(entry.localPath() != null);
-            edit.setManaged(entry.localPath() != null);
-            edit.setOnAction(event -> {
-                if (entry.localPath() != null) {
-                    Controllers.dialog(new SkinTextureEditor(Path.of(entry.localPath()), () -> {
-                        loadTexture();
-                        Controllers.showToast(i18n("skin.library.editor.saved"));
-                    }));
-                }
-            });
-
             JFXButton closet = KLButton.text(i18n("skin.library.closet.add"));
             closet.setVisible(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
             closet.setManaged(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
@@ -1688,7 +1649,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                             null, MessageDialogPane.MessageType.ERROR);
             }).start());
 
-            actions.getChildren().setAll(replace, edit, closet, download, apply);
+            actions.getChildren().setAll(closet, download, apply);
             actions.setAlignment(Pos.CENTER);
             actions.getStyleClass().add("skin-preview-actions");
 

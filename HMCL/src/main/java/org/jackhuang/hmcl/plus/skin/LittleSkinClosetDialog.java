@@ -4,7 +4,6 @@ package org.jackhuang.hmcl.plus.skin;
 
 import com.jfoenix.controls.JFXDialogLayout;
 import javafx.geometry.Insets;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.HBox;
@@ -29,17 +28,21 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
     private final ListView<LittleSkinClosetClient.ClosetEntry> list = new ListView<>();
 
     /// Signed-in LittleSkin players.
-    private final ComboBox<LittleSkinPlayerClient.Player> players = new ComboBox<>();
+    private final org.jackhuang.hmcl.ui.construct.KLSelectButton<LittleSkinPlayerClient.Player> players =
+            new org.jackhuang.hmcl.ui.construct.KLSelectButton<>();
 
     /// Builds the closet dialog.
     public LittleSkinClosetDialog() {
-        setHeading(new Label(i18n("skin.library.closet")));
+        setHeading(new Label(i18n("skin.library.closet.title")));
         HBox applyRow = new HBox(8, players);
         applyRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        list.setPrefHeight(320);
+        list.setMaxHeight(420);
         VBox body = new VBox(10, status, list);
         body.setPadding(new Insets(8));
         setBody(body);
         setPrefWidth(520);
+        setMaxHeight(620);
 
         KLButton close = KLButton.text(i18n("button.ok"));
         close.setOnAction(event -> fireEvent(new DialogCloseEvent()));
@@ -99,19 +102,11 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
                     if (exception != null)
                         status.setText(i18n("skin.library.closet.players_failed"));
                     else
-                        this.players.getItems().setAll(players);
+                        this.players.setItems(players);
                 }).start();
-        players.setConverter(new javafx.util.StringConverter<>() {
-            @Override
-            public String toString(LittleSkinPlayerClient.Player player) {
-                return player == null ? "" : player.name();
-            }
-
-            @Override
-            public LittleSkinPlayerClient.Player fromString(String string) {
-                return null;
-            }
-        });
+        players.setConverter(player -> player == null ? "" : player.name());
+        players.setDescriptionConverter(player -> player == null ? "" : "ID " + player.pid());
+        players.setPrefWidth(240);
     }
 
     /// Applies the selected closet skin to the selected player.
