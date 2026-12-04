@@ -472,7 +472,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importButton.getStyleClass().add("skin-import-button");
             importButton.setAccessibleText(i18n("skin.library.import"));
             importButton.setItems(i18n("skin.library.import.skin"), i18n("skin.library.import.cape"));
-            importButton.setConverter(value -> "");
+            importButton.setConverter(value -> value);
+            importButton.setTriggerConverter(value -> "");
             importButton.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null)
                     return;

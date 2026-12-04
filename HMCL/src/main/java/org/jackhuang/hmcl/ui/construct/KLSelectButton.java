@@ -38,8 +38,12 @@ public final class KLSelectButton<T> extends Button {
     /// Current value.
     private final ObjectProperty<T> value = new SimpleObjectProperty<>(this, "value");
 
-    /// Converts the value to trigger text.
+    /// Converts the value to menu row text.
     private final ObjectProperty<Function<T, String>> converter = new SimpleObjectProperty<>(this, "converter");
+
+    /// Optional converter used only for the closed trigger; rows keep converter.
+    private final ObjectProperty<Function<T, String>> triggerConverter =
+            new SimpleObjectProperty<>(this, "triggerConverter");
 
     /// Converts an item to its subtitle.
     private final ObjectProperty<Function<T, String>> descriptionConverter =
@@ -70,6 +74,7 @@ public final class KLSelectButton<T> extends Button {
             menuDirty = true;
             updateText();
         });
+        triggerConverter.addListener((observable, oldValue, newValue) -> updateText());
         descriptionConverter.addListener((observable, oldValue, newValue) -> menuDirty = true);
         items.addListener((javafx.beans.Observable observable) -> menuDirty = true);
         popup.setOnHidden(event -> stopOpenAnimation());
@@ -118,9 +123,17 @@ public final class KLSelectButton<T> extends Button {
         descriptionConverter.set(converter);
     }
 
-    /// Updates the trigger text.
+    /// Sets a converter used only for the closed trigger, leaving menu rows intact.
+    public void setTriggerConverter(Function<T, String> converter) {
+        triggerConverter.set(converter);
+        updateText();
+    }
+
+    /// Updates the trigger text independently from the menu row text.
     private void updateText() {
-        Function<T, String> current = converter.get();
+        Function<T, String> current = triggerConverter.get();
+        if (current == null)
+            current = converter.get();
         setText(current != null ? current.apply(value.get()) : Objects.toString(value.get(), ""));
     }
 
