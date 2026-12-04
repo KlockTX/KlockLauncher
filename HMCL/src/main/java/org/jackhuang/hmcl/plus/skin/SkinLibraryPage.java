@@ -24,6 +24,7 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -108,6 +109,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// Preview close label, or null when the detail page is closed.
     private @Nullable Label previewClose;
 
+    /// Scene-level ESC filter active while the preview page is open.
+    private @Nullable javafx.event.EventHandler<javafx.scene.input.KeyEvent> previewEscapeFilter;
+
     /// Creates the skin library page with page-local navigation.
     public SkinLibraryPage() {
         getStyleClass().add("skin-library-page");
@@ -172,6 +176,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     private void dismissPreview() {
         if (previewOverlay == null)
             return;
+        if (previewEscapeFilter != null && contentHost.getScene() != null)
+            contentHost.getScene().removeEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, previewEscapeFilter);
+        previewEscapeFilter = null;
         contentHost.getChildren().removeAll(previewOverlay, previewSource, previewActions, previewClose);
         if (baseContent != null)
             baseContent.setVisible(true);
@@ -179,6 +186,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         previewSource = null;
         previewActions = null;
         previewClose = null;
+        if (baseContent != null)
+            baseContent.requestFocus();
     }
 
     /// Opens the preview as a page inside the skin-library content area.
@@ -191,7 +200,17 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             baseContent.setVisible(false);
         Pane overlay = new Pane();
         overlay.setManaged(false);
+        overlay.setFocusTraversable(true);
         overlay.getStyleClass().add("skin-preview-page");
+        if (contentHost.getScene() != null) {
+            previewEscapeFilter = event -> {
+                if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                    dismissPreview();
+                    event.consume();
+                }
+            };
+            contentHost.getScene().addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, previewEscapeFilter);
+        }
 
         card.setManaged(false);
         overlay.getChildren().add(card);
@@ -229,7 +248,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         previewActions = actions;
         previewClose = close;
         contentHost.getChildren().addAll(overlay, source, actions, close);
-        javafx.application.Platform.runLater(layout);
+        javafx.application.Platform.runLater(() -> {
+            layout.run();
+            overlay.requestFocus();
+        });
         animatePage(overlay);
     }
 
@@ -350,6 +372,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// Cards by entry key so in-flight operations can disable their own card.
         private final Map<String, SkinCard> cards = new HashMap<>();
 
+        /// Current responsive column count.
+        private int columnCount = 3;
+
         /// Entries currently displayed, in visual order.
         private List<SkinLibraryEntry> displayedEntries = List.of();
 
@@ -362,9 +387,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             // Keep the vertical scrollbar at the window edge; the card grid
             // gets its own right inset below so content never sits behind it.
             setPadding(new Insets(20, 0, 20, 0));
-            HBox toolbar = new HBox(8);
+            FlowPane toolbar = new FlowPane(8, 8);
             toolbar.setAlignment(Pos.CENTER_LEFT);
-            toolbar.setFillHeight(false);
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");
 
@@ -391,6 +415,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             searchBox.getStyleClass().add("skin-search-box");
             HBox.setHgrow(searchBox, Priority.ALWAYS);
             searchBox.setMinWidth(180);
+            searchBox.setPrefWidth(260);
             searchBox.getChildren().setAll(searchField, searchButton);
 
             sortBox.setItems(
@@ -474,12 +499,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             grid.setHgap(14);
             grid.setVgap(14);
             grid.setPadding(new Insets(16, 20, 16, 20));
-            for (int i = 0; i < 3; i++) {
-                ColumnConstraints column = new ColumnConstraints();
-                column.setPercentWidth(100.0 / 3);
-                column.setHgrow(Priority.ALWAYS);
-                grid.getColumnConstraints().add(column);
-            }
+            setColumnCount(3);
+            scrollPane.widthProperty().addListener((observable, oldValue, newValue) ->
+                    setColumnCount(responsiveColumnCount(newValue.doubleValue())));
 
             grid.setMaxWidth(Double.MAX_VALUE);
 
@@ -698,10 +720,43 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             grid.getChildren().removeIf(node -> node instanceof SkinSkeleton);
         }
 
-        /// Appends a card into the next free cell of the three-column grid.
+        /// Chooses a column count for the available gallery width.
+        private static int responsiveColumnCount(double width) {
+            if (width < 560)
+                return 1;
+            if (width < 850)
+                return 2;
+            if (width < 1150)
+                return 3;
+            return 4;
+        }
+
+        /// Rebinds the grid to a new column count and reflows existing cards.
+        private void setColumnCount(int count) {
+            int next = Math.max(1, Math.min(4, count));
+            if (next == columnCount && !grid.getColumnConstraints().isEmpty())
+                return;
+            columnCount = next;
+            grid.getColumnConstraints().clear();
+            for (int i = 0; i < columnCount; i++) {
+                ColumnConstraints column = new ColumnConstraints();
+                column.setPercentWidth(100.0 / columnCount);
+                column.setHgrow(Priority.ALWAYS);
+                grid.getColumnConstraints().add(column);
+            }
+
+            if (grid.getChildren().isEmpty())
+                return;
+            List<Node> nodes = new ArrayList<>(grid.getChildren());
+            grid.getChildren().clear();
+            for (int i = 0; i < nodes.size(); i++)
+                grid.add(nodes.get(i), i % columnCount, i / columnCount);
+        }
+
+        /// Appends a card into the next free cell of the responsive grid.
         private void addGridNode(Node node) {
             int index = grid.getChildren().size();
-            grid.add(node, index % 3, index / 3);
+            grid.add(node, index % columnCount, index / columnCount);
         }
 
         /// Fades and lifts a newly loaded card into place with a short stagger.
