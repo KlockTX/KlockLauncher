@@ -18,7 +18,6 @@ import org.jackhuang.hmcl.setting.ProxyType;
 import org.jackhuang.hmcl.task.FetchTask;
 import org.jackhuang.hmcl.task.Schedulers;
 import org.jackhuang.hmcl.task.Task;
-import org.jackhuang.hmcl.ui.Controllers;
 import org.jackhuang.hmcl.ui.FXUtils;
 import org.jackhuang.hmcl.ui.ScrollUtils;
 import org.jackhuang.hmcl.ui.WeakListenerHolder;
@@ -45,6 +44,9 @@ public class DownloadSettingsPage extends StackPane {
 
     private final WeakListenerHolder holder = new WeakListenerHolder();
 
+    /// Last health result label, updated after each speed test.
+    private final Label sourceHealth = new Label(i18n("settings.launcher.download.health.untested"));
+
     /// Measures official and mirror metadata endpoints, then selects the faster source.
     private void runDownloadSourceSpeedTest(JFXButton button) {
         button.setDisable(true);
@@ -57,7 +59,8 @@ public class DownloadSettingsPage extends StackPane {
             button.setDisable(false);
             button.setText(i18n("settings.launcher.download.speed_test"));
             if (exception != null) {
-                Controllers.dialog(i18n("settings.launcher.download.speed_test_failed"), null, MessageDialogPane.MessageType.ERROR);
+                sourceHealth.setText(i18n("settings.launcher.download.health.failed"));
+                sourceHealth.setStyle("-fx-text-fill: -monet-error;");
                 return;
             }
             boolean officialFaster = result.officialMillis() <= result.mirrorMillis();
@@ -65,9 +68,9 @@ public class DownloadSettingsPage extends StackPane {
             settings().versionListSourceProperty().set(source);
             settings().fileDownloadSourceProperty().set(source);
             String selected = i18n(officialFaster ? "download.provider.official" : "download.provider.mirror");
-            Controllers.dialog(i18n("settings.launcher.download.speed_test_result",
-                    result.officialMillis(), result.mirrorMillis(), selected), null,
-                    MessageDialogPane.MessageType.INFO);
+            sourceHealth.setText(i18n("settings.launcher.download.health.result",
+                    result.officialMillis(), result.mirrorMillis(), selected));
+            sourceHealth.setStyle("-fx-text-fill: -monet-primary;");
         }).start();
     }
 
@@ -149,7 +152,8 @@ public class DownloadSettingsPage extends StackPane {
 
                 JFXButton speedTestButton = FXUtils.newBorderButton(i18n("settings.launcher.download.speed_test"));
                 speedTestButton.setOnAction(event -> runDownloadSourceSpeedTest(speedTestButton));
-                gameContent.getContent().setAll(versionListSourcePane, downloadSourcePane, defaultAddonSourcePane, speedTestButton);
+                sourceHealth.getStyleClass().add("download-source-health");
+                gameContent.getContent().setAll(versionListSourcePane, downloadSourcePane, defaultAddonSourcePane, speedTestButton, sourceHealth);
             }
 
             content.getChildren().addAll(ComponentList.createComponentListTitle(i18n("settings.launcher.game_content")), gameContent);

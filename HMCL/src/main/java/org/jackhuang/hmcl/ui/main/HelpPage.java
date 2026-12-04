@@ -28,6 +28,9 @@ public class HelpPage extends SpinnerPane {
 
     private final VBox content;
 
+    /// Whether the built-in fallback links have already been added.
+    private boolean fallbackAdded;
+
     public HelpPage() {
         content = new VBox();
         content.getStyleClass().add("spinner-pane-content");
@@ -88,9 +91,31 @@ public class HelpPage extends SpinnerPane {
     }
 
     private void showLoadFailure() {
+        addFallbackHelp();
         setFailedReason(i18n("download.failed.refresh"));
         setOnFailedAction(e -> loadHelp());
         setLoading(false);
+    }
+
+    /// Adds local help links when the remote help index is unavailable.
+    private void addFallbackHelp() {
+        if (fallbackAdded)
+            return;
+        fallbackAdded = true;
+
+        var issues = LineButton.createExternalLinkButton(Metadata.CONTACT_URL);
+        issues.setLargeTitle(true);
+        issues.setTitle(i18n("about.issues"));
+        issues.setSubtitle(i18n("about.issues.statement"));
+
+        var repository = LineButton.createExternalLinkButton(Metadata.REPOSITORY_URL);
+        repository.setLargeTitle(true);
+        repository.setTitle(i18n("about.repository"));
+        repository.setSubtitle(i18n("about.repository.statement"));
+
+        ComponentList links = new ComponentList();
+        links.getContent().setAll(issues, repository);
+        content.getChildren().addAll(ComponentList.createComponentListTitle(i18n("help")), links);
     }
 
     @JsonSerializable

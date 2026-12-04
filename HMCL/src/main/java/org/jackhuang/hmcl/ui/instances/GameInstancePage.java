@@ -29,6 +29,7 @@ import org.jackhuang.hmcl.util.StringUtils;
 import org.jackhuang.hmcl.util.io.FileUtils;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.jackhuang.hmcl.ui.FXUtils.runInFX;
@@ -43,6 +44,8 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
     private final TabItem<GameSettingsPage<GameSettings.Instance>> gameSettingsTab;
     /// The component management tab bound to the current game instance.
     private final TabItem<InstallerListPage> installerListTab;
+    /// Unified content navigation tab bound to the current game instance.
+    private final TabItem<InstanceContentPage> contentOverviewTab;
     /// The installed mods tab bound to the current game instance.
     private final TabItem<ModListPage> modListTab;
     /// The saved worlds tab bound to the current game instance.
@@ -84,6 +87,8 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
         // Child tabs subscribe to instanceProperty() themselves and reload on change.
         this.gameSettingsTab = new TabItem<>(() -> new GameSettingsPage<>(GameSettings.Instance.class, instance));
         this.installerListTab = new TabItem<>(() -> new InstallerListPage(instance));
+        this.contentOverviewTab = new TabItem<>(() -> new InstanceContentPage(
+                this::showModsTab, this::showResourcePacksTab, this::showWorldsTab, this::showSchematicsTab));
         this.modListTab = new TabItem<>(() -> new ModListPage(instance));
         this.resourcePackTab = new TabItem<>(() -> new ResourcePackListPage(instance));
         this.worldListTab = new TabItem<>(() -> new WorldListPage(instance));
@@ -94,6 +99,7 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
         tabController = new TabController(transitionPane,
                 gameSettingsTab,
                 installerListTab,
+                contentOverviewTab,
                 modListTab,
                 resourcePackTab,
                 worldListTab,
@@ -129,6 +135,7 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
         getSidebar()
                 .addNavigationDrawerTab(tabController, gameSettingsTab, i18n("settings.game"), SVG.SETTINGS, SVG.SETTINGS_FILL)
                 .addNavigationDrawerTab(tabController, installerListTab, i18n("settings.tabs.installers"), SVG.DEPLOYED_CODE, SVG.DEPLOYED_CODE_FILL)
+                .addNavigationDrawerTab(tabController, contentOverviewTab, i18n("instance.content"), SVG.FOLDER_OPEN, SVG.FOLDER_OPEN)
                 .addNavigationDrawerTab(tabController, modListTab, i18n("mods.manage"), SVG.EXTENSION, SVG.EXTENSION_FILL)
                 .addNavigationDrawerTab(tabController, resourcePackTab, i18n("resourcepack.manage"), SVG.TEXTURE)
                 .addNavigationDrawerTab(tabController, worldListTab, i18n("world.manage"), SVG.PUBLIC)
@@ -167,6 +174,7 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
                 new IconedMenuItem(SVG.SCREENSHOT_MONITOR, i18n("screenshots.manage"), () -> tabController.selectTab(screenshotsTab), managementPopup),
                 new IconedMenuItem(SVG.DRESSER, i18n("server.manage"), () -> tabController.selectTab(serversTab), managementPopup),
                 new MenuSeparator(),
+                new IconedMenuItem(null, i18n("instance.manage.verify"), this::verifyGameFiles, managementPopup),
                 new IconedMenuItem(null, i18n("instance.manage.redownload_assets_index"), this::redownloadAssetIndex, managementPopup),
                 new IconedMenuItem(null, i18n("instance.manage.remove_assets"), this::clearAssets, managementPopup),
                 new IconedMenuItem(null, i18n("instance.manage.remove_libraries"), this::clearLibraries, managementPopup),
@@ -205,6 +213,26 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
                 instance));
 
         setContent(transitionPane);
+    }
+
+    /// Selects the Mods tab from the unified content page.
+    private void showModsTab() {
+        tabController.selectTab(modListTab);
+    }
+
+    /// Selects the resource packs tab from the unified content page.
+    private void showResourcePacksTab() {
+        tabController.selectTab(resourcePackTab);
+    }
+
+    /// Selects the worlds tab from the unified content page.
+    private void showWorldsTab() {
+        tabController.selectTab(worldListTab);
+    }
+
+    /// Selects the schematics tab from the unified content page.
+    private void showSchematicsTab() {
+        tabController.selectTab(schematicsTab);
     }
 
     /// Observes snapshot publications for the repository associated with the current page context.
@@ -300,6 +328,29 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
             return;
         }
         FXUtils.openFolder(gameInstance.getSchematicsDirectory());
+    }
+
+    /// Checks the instance manifest and client jar, then offers installer completion.
+    private void verifyGameFiles() {
+        HMCLGameInstance gameInstance = requireGameInstance();
+        if (gameInstance == null)
+            return;
+
+        boolean manifest = Files.exists(gameInstance.getManifestFile());
+        boolean clientJar = Files.exists(gameInstance.getInstanceJarFile());
+        if (manifest && clientJar) {
+            Controllers.dialog(i18n("instance.manage.verify.ok"), i18n("instance.manage.verify"),
+                    MessageDialogPane.MessageType.SUCCESS);
+            return;
+        }
+
+        Controllers.confirm(i18n("instance.manage.verify.missing",
+                        (manifest ? "" : "\n- " + i18n("instance.manage.verify.manifest")) +
+                                (clientJar ? "" : "\n- " + i18n("instance.manage.verify.jar"))),
+                i18n("instance.manage.verify"),
+                MessageDialogPane.MessageType.ERROR,
+                () -> tabController.selectTab(installerListTab),
+                null);
     }
 
     private void redownloadAssetIndex() {

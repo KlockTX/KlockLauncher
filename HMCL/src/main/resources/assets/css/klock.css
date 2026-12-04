@@ -335,6 +335,12 @@
     -jfx-unfocus-color: transparent;
 }
 
+.download-source-health {
+    -fx-padding: 8 16 10 16;
+    -fx-font-size: 12px;
+    -fx-text-fill: -monet-on-surface-variant;
+}
+
 .skin-preview-page {
     -fx-background-color: -monet-surface-container-lowest;
     -fx-alignment: center;

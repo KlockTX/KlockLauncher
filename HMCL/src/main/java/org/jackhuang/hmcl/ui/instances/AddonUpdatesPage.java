@@ -51,6 +51,7 @@ import java.lang.ref.WeakReference;
 import org.jackhuang.hmcl.util.javafx.Subscription;
 
 import java.nio.file.Path;
+import java.util.prefs.Preferences;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -69,6 +70,9 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
     private final ObservableList<AddonUpdateObject> objects;
 
     private final JFXListView<AddonUpdateObject> listView;
+
+    /// Persists explicitly ignored addon target versions.
+    private static final Preferences IGNORED = Preferences.userNodeForPackage(AddonUpdatesPage.class);
 
     public AddonUpdatesPage(DownloadProvider downloadProvider, Path localAddonDirectory, AddonUpdates updates) {
         this.downloadProvider = downloadProvider;
@@ -102,7 +106,7 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
             setMargin(listView, new Insets(0, 10, 0, 10));
             VBox.setVgrow(listView, Priority.ALWAYS);
 
-            listView.setCellFactory(AddonUpdateListCell::new);
+            listView.setCellFactory(view -> new AddonUpdateListCell(view, this::ignoreUpdate));
 
             ComponentList.setVgrow(listView, Priority.ALWAYS);
 
@@ -123,11 +127,12 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
             FXUtils.bindAllEnabled(allEnabledBox.selectedProperty(), objects.stream().map(o -> o.enabled).toArray(BooleanProperty[]::new));
 
             JFXCheckBox showPreviewCheck = new JFXCheckBox(i18n("addon.check_update.preview"));
+            objects.setAll(release.get().stream().filter(o -> !isIgnored(o)).toList());
             {
                 List<Subscription> subscriptions = new ArrayList<>();
                 FXUtils.onChangeAndOperate(showPreviewCheck.selectedProperty(), preview -> {
-                    if (preview) objects.setAll(common.get());
-                    else objects.setAll(release.get());
+                    if (preview) objects.setAll(common.get().stream().filter(o -> !isIgnored(o)).toList());
+                    else objects.setAll(release.get().stream().filter(o -> !isIgnored(o)).toList());
                     subscriptions.forEach(Subscription::unsubscribe);
                     subscriptions.clear();
                     subscriptions.addAll(FXUtils.bindAllEnabled(allEnabledBox.selectedProperty(), objects.stream().map(AddonUpdateObject::enabledProperty).toArray(BooleanProperty[]::new)));
@@ -152,6 +157,22 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
 
             setBottom(actions);
         }
+    }
+
+    /// Returns whether the exact target version was ignored before.
+    private static boolean isIgnored(AddonUpdateObject object) {
+        return IGNORED.getBoolean(ignoreKey(object), false);
+    }
+
+    /// Persists and removes one ignored update from the current list.
+    private void ignoreUpdate(AddonUpdateObject object) {
+        IGNORED.putBoolean(ignoreKey(object), true);
+        objects.remove(object);
+    }
+
+    /// Builds a stable preferences key for one addon and target version.
+    private static String ignoreKey(AddonUpdateObject object) {
+        return object.getLocalAddonFile().getFileName() + ":" + object.getData().targetVersion().versionId();
     }
 
     private void updateFiles() {
@@ -313,13 +334,17 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
         private final ImageContainer imageContainer = new ImageContainer(40);
         private final TwoLineListItem content = new TwoLineListItem();
         private final JFXButton changelogButton = FXUtils.newToggleButton4(SVG.INFO);
+        private final JFXButton ignoreButton = new JFXButton();
+        private final java.util.function.Consumer<AddonUpdateObject> onIgnore;
 
-        AddonUpdateListCell(ListView<AddonUpdatesPage.AddonUpdateObject> listView) {
+        AddonUpdateListCell(ListView<AddonUpdatesPage.AddonUpdateObject> listView,
+                            java.util.function.Consumer<AddonUpdateObject> onIgnore) {
+            this.onIgnore = onIgnore;
             HBox hbox = new HBox(16);
             HBox.setHgrow(content, Priority.ALWAYS);
             hbox.setAlignment(Pos.CENTER);
 
-            hbox.getChildren().setAll(enabledBox, imageContainer, content, changelogButton);
+            hbox.getChildren().setAll(enabledBox, imageContainer, content, changelogButton, ignoreButton);
 
             pane.getStyleClass().add("md-list-cell");
             StackPane.setMargin(hbox, new Insets(10, 16, 10, 16));
@@ -329,6 +354,15 @@ public class AddonUpdatesPage extends BorderPane implements DecoratorPage {
 
             enabledBox.setMouseTransparent(false);
             imageContainer.setMouseTransparent(true);
+
+            ignoreButton.setGraphic(SVG.CLOSE.createIcon(16));
+            ignoreButton.getStyleClass().add("dialog-cancel");
+            FXUtils.installFastTooltip(ignoreButton, i18n("addon.check_update.ignore"));
+            ignoreButton.setOnAction(event -> {
+                AddonUpdateObject item = getItem();
+                if (item != null)
+                    onIgnore.accept(item);
+            });
 
             FXUtils.installFastTooltip(changelogButton, i18n("addon.changelog"));
             changelogButton.setOnAction(event -> {

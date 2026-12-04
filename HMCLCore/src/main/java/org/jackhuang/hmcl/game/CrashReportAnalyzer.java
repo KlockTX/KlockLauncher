@@ -102,6 +102,21 @@ public final class CrashReportAnalyzer {
         // Resource pack format beyond the current game version.
         RESOURCE_PACK_FORMAT("(Unsupported pack format|pack_format .* is not supported|Unsupported resource pack format)"),
 
+        // Java 21 class files loaded by an older runtime.
+        JAVA_21_NOT_SUPPORTED("Unsupported class file major version 65"),
+
+        // Network or CDN failure while downloading assets/libraries.
+        NETWORK_DOWNLOAD_FAILED("(java\\.net\\.(ConnectException|UnknownHostException|SocketTimeoutException)|Connection timed out|Failed to download (asset|libraries|version manifest))"),
+
+        // Missing asset/index files after an interrupted install.
+        MISSING_ASSETS("(Failed to download asset|Couldn't download|FileNotFoundException: .*assets|No such file or directory: .*assets)"),
+
+        // Read-only game directory or permission problem.
+        READ_ONLY_GAME_DIRECTORY("(Read-only file system|AccessDeniedException|Permission denied|FileNotFoundException: .*Access is denied)"),
+
+        // Metaspace exhaustion, distinct from normal heap OOM.
+        METASPACE_OUT_OF_MEMORY("java\\.lang\\.OutOfMemoryError: Metaspace"),
+
         // Mod issues
         //https://github.com/HMCL-dev/HMCL/pull/2038
         MODMIXIN_FAILURE("(MixinApplyError|Mixin prepare failed |Mixin apply failed |mixin\\.injection\\.throwables\\.|\\.mixins\\.json\\] FAILED during \\))"),//ModMixin失败
