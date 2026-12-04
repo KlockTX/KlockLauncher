@@ -8,6 +8,8 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import org.jackhuang.hmcl.ui.animation.AnimationUtils;
 import org.jackhuang.hmcl.ui.construct.DialogAware;
@@ -28,6 +30,9 @@ public final class DialogUtils {
     public static final String PROPERTY_DIALOG_INSTANCE = DialogUtils.class.getName() + ".dialog.instance";
     public static final String PROPERTY_DIALOG_PANE_INSTANCE = DialogUtils.class.getName() + ".dialog.pane.instance";
     public static final String PROPERTY_DIALOG_CLOSE_HANDLER = DialogUtils.class.getName() + ".dialog.closeListener";
+
+    /// Per-content Escape handler, removed with the dialog close handler.
+    public static final String PROPERTY_DIALOG_ESCAPE_HANDLER = DialogUtils.class.getName() + ".dialog.escapeListener";
 
     public static final String PROPERTY_PARENT_PANE_REF = DialogUtils.class.getName() + ".dialog.parentPaneRef";
     public static final String PROPERTY_PARENT_DIALOG_REF = DialogUtils.class.getName() + ".dialog.parentDialogRef";
@@ -117,6 +122,15 @@ public final class DialogUtils {
         content.getProperties().put(PROPERTY_DIALOG_CLOSE_HANDLER, handler);
         content.addEventHandler(DialogCloseEvent.CLOSE, handler);
 
+        EventHandler<KeyEvent> escapeHandler = event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                close(content);
+                event.consume();
+            }
+        };
+        content.getProperties().put(PROPERTY_DIALOG_ESCAPE_HANDLER, escapeHandler);
+        content.addEventFilter(KeyEvent.KEY_PRESSED, escapeHandler);
+
         handleDialogShown(dialog, content);
     }
 
@@ -190,6 +204,8 @@ public final class DialogUtils {
 
         Optional.ofNullable(content.getProperties().remove(PROPERTY_DIALOG_CLOSE_HANDLER))
                 .ifPresent(handler -> content.removeEventHandler(DialogCloseEvent.CLOSE, (EventHandler<DialogCloseEvent>) handler));
+        Optional.ofNullable(content.getProperties().remove(PROPERTY_DIALOG_ESCAPE_HANDLER))
+                .ifPresent(handler -> content.removeEventFilter(KeyEvent.KEY_PRESSED, (EventHandler<KeyEvent>) handler));
 
         @Nullable JFXDialogPane pane = (JFXDialogPane) content.getProperties().remove(PROPERTY_PARENT_PANE_REF);
         @Nullable JFXDialog dialog = (JFXDialog) content.getProperties().remove(PROPERTY_PARENT_DIALOG_REF);
