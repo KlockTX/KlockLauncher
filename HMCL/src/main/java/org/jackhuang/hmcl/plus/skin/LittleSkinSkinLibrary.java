@@ -97,6 +97,16 @@ public final class LittleSkinSkinLibrary {
     /// @return the cached PNG path
     /// @throws IOException if the texture cannot be downloaded or written
     public static Path downloadTexture(SkinLibraryEntry entry) throws IOException {
+        return downloadTexture(entry, false);
+    }
+
+    /// Downloads a texture and records it in the user's saved skin library.
+    public static Path downloadTextureForLibrary(SkinLibraryEntry entry) throws IOException {
+        return downloadTexture(entry, true);
+    }
+
+    /// Shared texture download with optional library insertion.
+    private static Path downloadTexture(SkinLibraryEntry entry, boolean remember) throws IOException {
         if (entry.localPath() != null) {
             Path local = Path.of(entry.localPath());
             if (Files.isRegularFile(local)) {
@@ -128,7 +138,8 @@ public final class LittleSkinSkinLibrary {
             Files.write(temporary, bytes);
             Files.move(temporary, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
-        SkinLibraryStore.remember(detailed, target);
+        if (remember)
+            SkinLibraryStore.remember(detailed, target);
         return target;
     }
 

@@ -817,7 +817,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             setCardBusy(entry, "download", true);
             Task.supplyAsync(() -> {
-                        Path cache = LittleSkinSkinLibrary.downloadTexture(entry);
+                        Path cache = LittleSkinSkinLibrary.downloadTextureForLibrary(entry);
                         Files.copy(cache, target, StandardCopyOption.REPLACE_EXISTING);
                         return target;
                     })
@@ -853,7 +853,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 return;
 
             setCardBusy(entry, "apply", true);
-            Task.supplyAsync(() -> LittleSkinSkinLibrary.downloadTexture(entry))
+            Task.supplyAsync(() -> LittleSkinSkinLibrary.downloadTextureForLibrary(entry))
                     .whenComplete(Schedulers.javafx(), (Path texture, @Nullable Exception exception) -> {
                         busyOperations.remove(operation);
                         setCardBusy(entry, "apply", false);
