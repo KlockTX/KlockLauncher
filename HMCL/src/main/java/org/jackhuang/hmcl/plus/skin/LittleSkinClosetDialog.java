@@ -68,7 +68,12 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
         apply.setOnAction(event -> applySelected());
         body.getChildren().add(applyRow);
         applyRow.getChildren().add(apply);
-        setActions(delete, refresh, close);
+        KLButton logout = KLButton.text(i18n("skin.library.littleskin.logout"));
+        logout.setOnAction(event -> {
+            LittleSkinOAuth.signOut();
+            fireEvent(new DialogCloseEvent());
+        });
+        setActions(delete, refresh, logout, close);
         load();
         loadPlayers();
     }
