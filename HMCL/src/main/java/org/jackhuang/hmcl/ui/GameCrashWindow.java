@@ -34,6 +34,7 @@ import org.jackhuang.hmcl.util.StringUtils;
 import org.jackhuang.hmcl.util.io.FileUtils;
 import org.jackhuang.hmcl.util.logging.Logger;
 import org.jackhuang.hmcl.util.platform.*;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -63,6 +64,9 @@ public class GameCrashWindow extends Stage {
     private final TextFlow reasonTextFlow = new TextFlow(new Text(i18n("game.crash.reason.unknown")));
     private final BooleanProperty loading = new SimpleBooleanProperty();
     private final TextFlow feedbackTextFlow = new TextFlow();
+
+    /// First analyzed crash rule, used for contextual help.
+    private @Nullable CrashReportAnalyzer.Rule firstCrashRule;
 
     private final ManagedProcess managedProcess;
     private final ProcessListener.ExitType exitType;
@@ -150,6 +154,8 @@ public class GameCrashWindow extends Stage {
                 for (Pair<Set<CrashReportAnalyzer.Result>, Set<String>> pair : (List<Pair<Set<CrashReportAnalyzer.Result>, Set<String>>>) (List<?>) taskResult) {
                     for (CrashReportAnalyzer.Result result : pair.getKey()) {
                         results.put(result.rule(), result);
+                        if (firstCrashRule == null)
+                            firstCrashRule = result.rule();
                     }
                     keywords.addAll(pair.getValue());
                 }
@@ -215,6 +221,25 @@ public class GameCrashWindow extends Stage {
                 }
             }
         }).start();
+    }
+
+    /// Opens contextual help for the first detected crash rule.
+    private void showCrashHelp() {
+        String url = Metadata.DOCS_URL;
+        if (firstCrashRule != null) {
+            switch (firstCrashRule) {
+                case TOO_OLD_JAVA, JAVA_21_NOT_SUPPORTED, JDK_9, JAVA_VERSION_IS_TOO_HIGH, NEED_JDK11 ->
+                    url = "https://docs.hmcl.net/game/java.html";
+                case NETWORK_DOWNLOAD_FAILED, MISSING_ASSETS ->
+                    url = Metadata.DOCS_URL + "#download";
+                case CORRUPTED_MOD_JAR, MOD_LOADER_MISMATCH, MOD_RESOLUTION, MOD_RESOLUTION_MISSING,
+                    MOD_RESOLUTION_CONFLICT, MODMIXIN_FAILURE ->
+                    url = Metadata.CONTACT_URL + "/issues";
+                default -> {
+                }
+            }
+        }
+        FXUtils.openLink(url);
     }
 
     private static final Pattern FABRIC_MOD_ID = Pattern.compile("\\{(?<modid>.*?) @ (?<version>.*?)}");
@@ -457,7 +482,7 @@ public class GameCrashWindow extends Stage {
                 });
 
                 JFXButton helpButton = FXUtils.newRaisedButton(i18n("help"));
-                helpButton.setOnAction(e -> FXUtils.openLink(Metadata.DOCS_URL));
+                helpButton.setOnAction(e -> showCrashHelp());
                 FXUtils.installFastTooltip(helpButton, i18n("logwindow.help"));
 
                 toolBar.setPadding(new Insets(8));
