@@ -27,6 +27,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -149,26 +150,43 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// It deliberately avoids JFXDialog: the dialog content holder stretches
     /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
-        JFXButton close = new JFXButton("✕");
-        close.setFocusTraversable(false);
+        Pane overlay = new Pane();
+        overlay.setManaged(false);
+        overlay.getStyleClass().add("skin-preview-page");
+
+        card.setManaged(false);
+        Label close = new Label("×");
         close.getStyleClass().add("skin-preview-close");
-        close.setOnAction(event -> {
-            setContent(contentHost);
-            animatePage(contentHost);
-        });
+        close.setOnMouseClicked(event -> contentHost.getChildren().removeAll(overlay, close));
         StackPane.setAlignment(close, Pos.TOP_RIGHT);
-        StackPane.setMargin(close, new Insets(12));
+        StackPane.setMargin(close, new Insets(16));
+        overlay.getChildren().add(card);
 
-        StackPane holder = new StackPane(card, close);
-        holder.setMinSize(680, 560);
-        holder.setPrefSize(680, 560);
-        holder.setMaxSize(680, 560);
+        HBox actions = card.actions();
+        actions.setManaged(false);
+        Label source = new Label(i18n("skin.library.preview_hint"));
+        source.getStyleClass().add("subtitle-label");
+        source.setManaged(false);
 
-        StackPane page = new StackPane(holder);
-        page.setAlignment(Pos.CENTER);
-        page.getStyleClass().add("skin-preview-page");
-        setContent(page);
-        animatePage(page);
+        Runnable layout = () -> {
+            double width = contentHost.getWidth();
+            double height = contentHost.getHeight();
+            overlay.resizeRelocate(0, 0, width, height);
+            double cardX = Math.max(0, (width - 680) / 2);
+            double cardHeight = Math.max(560, height - 32);
+            double cardY = Math.max(0, (height - cardHeight) / 2);
+            card.resize(680, cardHeight);
+            card.relocate(cardX, cardY);
+            actions.autosize();
+            actions.resizeRelocate((width - actions.prefWidth(-1)) / 2, height - 64, actions.prefWidth(-1), 40);
+            source.autosize();
+            source.resizeRelocate((width - source.prefWidth(-1)) / 2, height - 96, source.prefWidth(-1), 24);
+        };
+        contentHost.widthProperty().addListener((observable, oldValue, newValue) -> layout.run());
+        contentHost.heightProperty().addListener((observable, oldValue, newValue) -> layout.run());
+        contentHost.getChildren().addAll(overlay, source, actions, close);
+        javafx.application.Platform.runLater(layout);
+        animatePage(overlay);
     }
 
     /// Reuses the launcher's short page-switch motion for preview changes.
@@ -1507,6 +1525,14 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             }
         }
 
+        /// Action row shown in the detail page, outside the card content.
+        private final HBox actions = new HBox(10);
+
+        /// Returns the action row for page-level placement.
+        public HBox actions() {
+            return actions;
+        }
+
         /// Creates the card.
         private SkinPreviewCard(LibraryView owner, SkinLibraryEntry entry) {
             this.owner = owner;
@@ -1519,7 +1545,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             setMaxWidth(680);
             setPrefHeight(560);
             setMinHeight(560);
-            setMaxHeight(560);
+            setMaxHeight(Double.MAX_VALUE);
 
             Label title = new Label(entry.displayName());
             title.getStyleClass().add("skin-preview-title");
@@ -1539,21 +1565,21 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             statusRow.setAlignment(Pos.CENTER_LEFT);
 
             StackPane preview = new StackPane();
-            preview.setMinSize(300, 300);
-            preview.setPrefSize(300, 300);
-            preview.setMaxSize(300, 300);
+            preview.setMinSize(200, 200);
+            preview.setPrefSize(200, 200);
+            preview.setMaxSize(200, 200);
 
             if (entry.isCape()) {
                 canvas = null;
                 ImageView imageView = new ImageView();
-                imageView.setFitWidth(300);
-                imageView.setFitHeight(300);
+                imageView.setFitWidth(200);
+                imageView.setFitHeight(200);
                 imageView.setPreserveRatio(true);
                 imageView.setSmooth(true);
                 imageView.imageProperty().bind(FXUtils.newRemoteImage(entry.previewUrl(), 300, 300, true, true));
                 preview.getChildren().setAll(imageView);
             } else {
-                SkinCanvas skinCanvas = new SkinCanvas(TexturesLoader.getDefaultSkinImage(), 300, 300, true);
+                SkinCanvas skinCanvas = new SkinCanvas(TexturesLoader.getDefaultSkinImage(), 200, 200, true);
                 skinCanvas.enableRotation(0.5);
                 canvas = skinCanvas;
                 preview.getChildren().setAll(skinCanvas);
@@ -1562,9 +1588,15 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             }
 
             JFXButton download = KLButton.tonal(i18n("skin.library.download"));
+            download.setPrefWidth(140);
+            download.setMinWidth(140);
+            download.setMaxWidth(140);
             download.setOnAction(event -> owner.download(entry));
 
             JFXButton apply = KLButton.primary(i18n("skin.library.apply"));
+            apply.setPrefWidth(140);
+            apply.setMinWidth(140);
+            apply.setMaxWidth(140);
             apply.setOnAction(event -> owner.apply(entry, entry.isSlim()));
 
             JFXButton replace = KLButton.text(i18n("skin.library.replace_texture"));
@@ -1572,12 +1604,18 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             replace.setManaged(entry.localPath() != null && entry.tid() > 0);
             replace.setOnAction(event -> replaceTexture());
 
-            HBox actions = new HBox(10, replace, download, apply);
+            actions.getChildren().setAll(replace, download, apply);
             actions.setAlignment(Pos.CENTER);
             actions.getStyleClass().add("skin-preview-actions");
 
-            VBox body = new VBox(10, header, preview, statusRow, meta, actions);
-            body.setAlignment(Pos.CENTER);
+            meta.setVisible(false);
+            meta.setManaged(false);
+            VBox content = new VBox(10, header, preview, statusRow);
+            content.setAlignment(Pos.CENTER);
+            content.setTranslateY(-40);
+
+            BorderPane body = new BorderPane();
+            body.setCenter(content);
             body.setMinWidth(632);
             body.setPrefWidth(632);
             getChildren().setAll(body);

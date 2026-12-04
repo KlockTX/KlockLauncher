@@ -336,7 +336,7 @@
 }
 
 .skin-preview-page {
-    -fx-background-color: -monet-surface;
+    -fx-background-color: -monet-surface-container-low;
     -fx-alignment: center;
     -fx-padding: 0;
 }
@@ -455,8 +455,9 @@
 }
 
 .skin-preview-actions .kl-button {
-    -fx-min-width: 120;
-    -fx-pref-width: 120;
+    -fx-min-width: 140;
+    -fx-pref-width: 140;
+    -fx-max-width: 140;
 }
 
 .kl-button-primary {
