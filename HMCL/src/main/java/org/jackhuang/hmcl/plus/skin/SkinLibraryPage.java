@@ -389,9 +389,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             // Keep the vertical scrollbar at the window edge; the card grid
             // gets its own right inset below so content never sits behind it.
             setPadding(new Insets(20, 0, 20, 0));
-            HBox toolbar = new HBox(8);
-            toolbar.setAlignment(Pos.CENTER_LEFT);
-            toolbar.setFillHeight(false);
+            BorderPane toolbar = new BorderPane();
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");
 
@@ -411,7 +409,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             searchBox.setAlignment(Pos.CENTER_LEFT);
             searchBox.getStyleClass().add("skin-search-box");
             HBox.setHgrow(searchBox, Priority.ALWAYS);
-            searchBox.setMinWidth(220);
+            searchBox.setMinWidth(300);
             searchBox.setPrefWidth(300);
             searchBox.setMaxWidth(300);
             searchBox.getChildren().setAll(searchField, searchButton);
@@ -495,7 +493,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importActions.setVisible(false);
             importActions.setManaged(false);
 
-            toolbar.getChildren().setAll(searchBox, sortBox, modelBox, importActions);
+            HBox filters = new HBox(8, sortBox, modelBox, importActions);
+            filters.setAlignment(Pos.CENTER_LEFT);
+            toolbar.setLeft(searchBox);
+            toolbar.setRight(filters);
             setTop(toolbar);
 
             grid.setHgap(14);

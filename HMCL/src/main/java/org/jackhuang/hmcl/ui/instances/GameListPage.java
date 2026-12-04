@@ -84,6 +84,7 @@ public class GameListPage extends DecoratorAnimatedPage implements DecoratorPage
         addGameDirectoryItem.setOnAction(e -> Controllers.navigate(new GameDirectoryPage(null)));
 
         VBox directories = new VBox();
+        directories.setSpacing(4);
         Bindings.bindContent(directories.getChildren(), gameDirectoryListItems);
         getSidebar().add(directories).add(addGameDirectoryItem);
         setSidebarBottom(new AdvancedListBox()
