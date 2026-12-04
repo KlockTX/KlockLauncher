@@ -1448,7 +1448,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private PlayerSkinDialog(LibraryView owner) {
             this.owner = owner;
             getStyleClass().add("skin-player-dialog");
-            setStyle("-fx-background-insets: 32 0 32 0; -fx-padding: 52 24 44 24;");
+
             setHeading(new Label(i18n("skin.library.find_player")));
 
             query.setMaxWidth(Double.MAX_VALUE);

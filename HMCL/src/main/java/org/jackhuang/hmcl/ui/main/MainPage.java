@@ -217,9 +217,9 @@ public final class MainPage extends StackPane implements DecoratorPage {
                 VBox graphic = new VBox();
                 graphic.setAlignment(Pos.CENTER);
                 Label launchLabel = new Label();
-                launchLabel.setStyle("-fx-font-size: 16px;");
+                launchLabel.getStyleClass().add("launch-title");
                 Label currentLabel = new Label();
-                currentLabel.setStyle("-fx-font-size: 12px;");
+                currentLabel.getStyleClass().add("launch-current");
 
                 FXUtils.onChangeAndOperate(currentGameProperty(), new Consumer<>() {
                     private Tooltip tooltip;

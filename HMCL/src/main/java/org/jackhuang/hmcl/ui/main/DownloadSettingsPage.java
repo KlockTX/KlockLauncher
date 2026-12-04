@@ -44,6 +44,12 @@ public class DownloadSettingsPage extends StackPane {
 
     private final WeakListenerHolder holder = new WeakListenerHolder();
 
+    /// Error pseudo class for source health.
+    private static final javafx.css.PseudoClass HEALTH_ERROR = javafx.css.PseudoClass.getPseudoClass("error");
+
+    /// Successful result pseudo class for source health.
+    private static final javafx.css.PseudoClass HEALTH_SUCCESS = javafx.css.PseudoClass.getPseudoClass("success");
+
     /// Last health result label, updated after each speed test.
     private final Label sourceHealth = new Label(i18n("settings.launcher.download.health.untested"));
 
@@ -62,7 +68,8 @@ public class DownloadSettingsPage extends StackPane {
             button.setText(i18n("settings.launcher.download.speed_test"));
             if (exception != null) {
                 sourceHealth.setText(i18n("settings.launcher.download.health.failed"));
-                sourceHealth.setStyle("-fx-text-fill: -monet-error;");
+                sourceHealth.pseudoClassStateChanged(HEALTH_ERROR, true);
+                sourceHealth.pseudoClassStateChanged(HEALTH_SUCCESS, false);
                 return;
             }
             boolean officialFaster = result.officialMillis() <= result.mirrorMillis();
@@ -72,7 +79,8 @@ public class DownloadSettingsPage extends StackPane {
             String selected = i18n(officialFaster ? "download.provider.official" : "download.provider.mirror");
             sourceHealth.setText(i18n("settings.launcher.download.health.result",
                     result.officialMillis(), result.mirrorMillis(), selected));
-            sourceHealth.setStyle("-fx-text-fill: -monet-primary;");
+            sourceHealth.pseudoClassStateChanged(HEALTH_ERROR, false);
+            sourceHealth.pseudoClassStateChanged(HEALTH_SUCCESS, true);
         }).start();
     }
 
