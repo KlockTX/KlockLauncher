@@ -1641,11 +1641,23 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             apply.setOnAction(event -> owner.apply(entry, entry.isSlim()));
 
             JFXButton replace = KLButton.text(i18n("skin.library.replace_texture"));
-            replace.setVisible(entry.localPath() != null && entry.tid() > 0);
-            replace.setManaged(entry.localPath() != null && entry.tid() > 0);
+            replace.setVisible(entry.localPath() != null);
+            replace.setManaged(entry.localPath() != null);
             replace.setOnAction(event -> replaceTexture());
 
-            actions.getChildren().setAll(replace, download, apply);
+            JFXButton edit = KLButton.text(i18n("skin.library.edit_texture"));
+            edit.setVisible(entry.localPath() != null);
+            edit.setManaged(entry.localPath() != null);
+            edit.setOnAction(event -> {
+                if (entry.localPath() != null) {
+                    Controllers.dialog(new SkinTextureEditor(Path.of(entry.localPath()), () -> {
+                        loadTexture();
+                        Controllers.showToast(i18n("skin.library.editor.saved"));
+                    }));
+                }
+            });
+
+            actions.getChildren().setAll(replace, edit, download, apply);
             actions.setAlignment(Pos.CENTER);
             actions.getStyleClass().add("skin-preview-actions");
 
