@@ -344,13 +344,40 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
             return;
         }
 
-        Controllers.confirm(i18n("instance.manage.verify.missing",
-                        (manifest ? "" : "\n- " + i18n("instance.manage.verify.manifest")) +
-                                (clientJar ? "" : "\n- " + i18n("instance.manage.verify.jar"))),
+        String missing = (manifest ? "" : "\n- " + i18n("instance.manage.verify.manifest")) +
+                (clientJar ? "" : "\n- " + i18n("instance.manage.verify.jar"));
+        if (!manifest) {
+            // Without a manifest the repair task has no target; use the installer.
+            Controllers.confirm(i18n("instance.manage.verify.missing", missing),
+                    i18n("instance.manage.verify"),
+                    MessageDialogPane.MessageType.ERROR,
+                    () -> tabController.selectTab(installerListTab),
+                    null);
+            return;
+        }
+
+        Controllers.confirm(i18n("instance.manage.verify.repair_confirm", missing),
                 i18n("instance.manage.verify"),
-                MessageDialogPane.MessageType.ERROR,
-                () -> tabController.selectTab(installerListTab),
+                MessageDialogPane.MessageType.WARNING,
+                () -> repairGameFiles(gameInstance),
                 null);
+    }
+
+    /// Re-downloads the manifest, client jar, assets, and libraries for one instance.
+    private void repairGameFiles(HMCLGameInstance gameInstance) {
+        var dependency = getRepository().getDependency();
+        var manifest = gameInstance.getManifest();
+        Controllers.taskDialog(
+                Task.allOf(
+                        new org.jackhuang.hmcl.download.game.GameDownloadTask(dependency, manifest),
+                        new org.jackhuang.hmcl.download.game.GameAssetDownloadTask(
+                                dependency, manifest,
+                                org.jackhuang.hmcl.download.game.GameAssetDownloadTask.DOWNLOAD_INDEX_FORCIBLY,
+                                true),
+                        new org.jackhuang.hmcl.download.game.GameLibrariesTask(dependency, manifest, true)
+                ),
+                i18n("instance.manage.verify"),
+                org.jackhuang.hmcl.util.TaskCancellationAction.NORMAL);
     }
 
     private void redownloadAssetIndex() {
