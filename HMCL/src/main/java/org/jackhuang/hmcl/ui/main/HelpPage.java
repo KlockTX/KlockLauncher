@@ -5,6 +5,7 @@ package org.jackhuang.hmcl.ui.main;
 import com.google.gson.annotations.SerializedName;
 
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import org.jackhuang.hmcl.Metadata;
@@ -92,8 +93,6 @@ public class HelpPage extends SpinnerPane {
 
     private void showLoadFailure() {
         addFallbackHelp();
-        setFailedReason(i18n("download.failed.refresh"));
-        setOnFailedAction(e -> loadHelp());
         setLoading(false);
     }
 
@@ -102,6 +101,10 @@ public class HelpPage extends SpinnerPane {
         if (fallbackAdded)
             return;
         fallbackAdded = true;
+
+        Label unavailable = new Label(i18n("help.offline"));
+        unavailable.getStyleClass().add("subtitle-label");
+        unavailable.setWrapText(true);
 
         var issues = LineButton.createExternalLinkButton(Metadata.CONTACT_URL);
         issues.setLargeTitle(true);
@@ -115,7 +118,7 @@ public class HelpPage extends SpinnerPane {
 
         ComponentList links = new ComponentList();
         links.getContent().setAll(issues, repository);
-        content.getChildren().addAll(ComponentList.createComponentListTitle(i18n("help")), links);
+        content.getChildren().addAll(unavailable, ComponentList.createComponentListTitle(i18n("help")), links);
     }
 
     @JsonSerializable
