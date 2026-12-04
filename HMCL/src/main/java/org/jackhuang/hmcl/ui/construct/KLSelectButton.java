@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.util.Duration;
 import org.jackhuang.hmcl.ui.SVG;
+import org.jackhuang.hmcl.ui.animation.AnimationUtils;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,8 +45,17 @@ public final class KLSelectButton<T> extends Button {
     private final ObjectProperty<Function<T, String>> descriptionConverter =
             new SimpleObjectProperty<>(this, "descriptionConverter");
 
-    /// Reused popup shell; rows are rebuilt only when the menu opens.
+    /// Reused popup shell.
     private @Nullable VBox popupMenu;
+
+    /// Whether items or converters changed and rows must be rebuilt.
+    private boolean menuDirty = true;
+
+    /// Keyboard-highlighted row index.
+    private int highlightedIndex = -1;
+
+    /// Current entrance animation, stopped when the popup closes.
+    private @Nullable ParallelTransition openTransition;
 
     /// Creates an empty compact select.
     public KLSelectButton() {
@@ -56,7 +66,13 @@ public final class KLSelectButton<T> extends Button {
         popup.setAutoFix(true);
         popup.setHideOnEscape(true);
         value.addListener((observable, oldValue, newValue) -> updateText());
-        converter.addListener((observable, oldValue, newValue) -> updateText());
+        converter.addListener((observable, oldValue, newValue) -> {
+            menuDirty = true;
+            updateText();
+        });
+        descriptionConverter.addListener((observable, oldValue, newValue) -> menuDirty = true);
+        items.addListener((javafx.beans.Observable observable) -> menuDirty = true);
+        popup.setOnHidden(event -> stopOpenAnimation());
         setOnAction(event -> toggle());
     }
 
@@ -124,10 +140,16 @@ public final class KLSelectButton<T> extends Button {
             menu.getStyleClass().add("kl-select-popup");
             popupMenu = menu;
         }
-        menu.getChildren().clear();
-        for (T item : items) {
-            menu.getChildren().add(createRow(item));
+        if (menuDirty) {
+            menu.getChildren().clear();
+            for (T item : items) {
+                menu.getChildren().add(createRow(item));
+            }
+            menuDirty = false;
         }
+        installMenuKeyboard(menu);
+        highlightedIndex = items.indexOf(value.get());
+        updateHighlightedRow(menu);
         popup.getContent().setAll(menu);
 
         Bounds screen = localToScreen(getBoundsInLocal());
@@ -135,11 +157,18 @@ public final class KLSelectButton<T> extends Button {
             return;
         }
         popup.show(getScene().getWindow(), screen.getMinX(), screen.getMaxY() + 4);
+        menu.requestFocus();
         animateOpen(menu);
     }
 
-    /// Runs a short, single-node entrance animation without JFXPopup's heavy skin.
-    private static void animateOpen(VBox menu) {
+    /// Runs a short entrance animation and releases its temporary cache.
+    private void animateOpen(VBox menu) {
+        stopOpenAnimation();
+        if (!AnimationUtils.isAnimationEnabled()) {
+            menu.setOpacity(1);
+            menu.setTranslateY(0);
+            return;
+        }
         menu.setOpacity(0);
         menu.setTranslateY(-8);
         menu.setCache(true);
@@ -154,11 +183,62 @@ public final class KLSelectButton<T> extends Button {
         ((TranslateTransition) transition.getChildren().get(1)).setFromY(-8);
         ((TranslateTransition) transition.getChildren().get(1)).setToY(0);
         ((TranslateTransition) transition.getChildren().get(1)).setInterpolator(Interpolator.EASE_BOTH);
-        transition.setOnFinished(event -> {
-            menu.setCache(false);
-            menu.setCacheHint(javafx.scene.CacheHint.DEFAULT);
-        });
+        openTransition = transition;
+        transition.setOnFinished(event -> stopOpenAnimation());
         transition.play();
+    }
+
+    /// Stops the entrance animation and restores normal rendering state.
+    private void stopOpenAnimation() {
+        if (openTransition != null) {
+            openTransition.stop();
+            openTransition = null;
+        }
+        if (popupMenu != null) {
+            popupMenu.setOpacity(1);
+            popupMenu.setTranslateY(0);
+            popupMenu.setCache(false);
+            popupMenu.setCacheHint(javafx.scene.CacheHint.DEFAULT);
+        }
+    }
+
+    /// Installs keyboard navigation and selection on the reused menu.
+    private void installMenuKeyboard(VBox menu) {
+        menu.setFocusTraversable(true);
+        menu.setOnKeyPressed(event -> {
+            if (items.isEmpty())
+                return;
+            switch (event.getCode()) {
+                case ESCAPE -> {
+                    popup.hide();
+                    event.consume();
+                }
+                case DOWN, UP -> {
+                    int delta = event.getCode() == javafx.scene.input.KeyCode.DOWN ? 1 : -1;
+                    highlightedIndex = Math.floorMod(highlightedIndex + delta, items.size());
+                    updateHighlightedRow(menu);
+                    event.consume();
+                }
+                case ENTER, SPACE -> {
+                    T selected = highlightedIndex >= 0 ? items.get(highlightedIndex) : value.get();
+                    if (selected != null) {
+                        setValue(selected);
+                        popup.hide();
+                    }
+                    event.consume();
+                }
+                default -> {
+                }
+            }
+        });
+    }
+
+    /// Applies keyboard highlighting to the existing row nodes.
+    private void updateHighlightedRow(VBox menu) {
+        for (int i = 0; i < menu.getChildren().size(); i++) {
+            if (menu.getChildren().get(i) instanceof KLSelectItem row)
+                row.setSelected(i == highlightedIndex);
+        }
     }
 
     /// Creates one rich menu row from the shared selection component.

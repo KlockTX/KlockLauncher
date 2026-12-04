@@ -4,7 +4,6 @@ package org.jackhuang.hmcl.plus.skin;
 
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXDialogLayout;
-import com.jfoenix.controls.JFXTextField;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
@@ -296,8 +295,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// The gallery grid. Three equal columns are part of the page's visual rhythm.
         private final GridPane grid = new GridPane();
 
-        /// The free-text search field.
-        private final JFXTextField searchField = new JFXTextField();
+        /// Shared search input for the public gallery and saved skins.
+        private final org.jackhuang.hmcl.ui.construct.KLSearchBox searchBox =
+                new org.jackhuang.hmcl.ui.construct.KLSearchBox(
+                        i18n("skin.library.search"), i18n("skin.library.search.action"));
 
         /// Public gallery sort selector: newest or most liked.
         private final KLSelectButton<String> sortBox = new KLSelectButton<>();
@@ -392,26 +393,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");
 
-            searchField.setPromptText(i18n("skin.library.search"));
-            searchField.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(searchField, Priority.ALWAYS);
-            searchField.setOnAction(event -> reload());
-
-            org.jackhuang.hmcl.ui.construct.KLButton searchButton =
-                    org.jackhuang.hmcl.ui.construct.KLButton.icon(
-                            SVG.SEARCH, i18n("skin.library.search.action"),
-                            org.jackhuang.hmcl.ui.construct.KLButton.Variant.PRIMARY);
-            searchButton.getStyleClass().add("skin-search-button");
-            searchButton.setOnAction(event -> reload());
-
-            HBox searchBox = new HBox(4);
-            searchBox.setAlignment(Pos.CENTER_LEFT);
-            searchBox.getStyleClass().add("skin-search-box");
-            HBox.setHgrow(searchBox, Priority.ALWAYS);
+            searchBox.setOnSearch(this::reload);
             searchBox.setMinWidth(300);
             searchBox.setPrefWidth(300);
             searchBox.setMaxWidth(300);
-            searchBox.getChildren().setAll(searchField, searchButton);
 
             sortBox.setItems(
                     i18n("skin.library.sort.time"),
@@ -485,6 +470,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importButton.setGraphic(SVG.ADD.createIcon(18));
             importButton.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
             importButton.getStyleClass().add("skin-import-button");
+            importButton.setAccessibleText(i18n("skin.library.import"));
             importButton.setItems(i18n("skin.library.import.skin"), i18n("skin.library.import.cape"));
             importButton.setConverter(value -> "");
             importButton.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -589,6 +575,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private void loadMine() {
             long request = ++requestGeneration;
             loading = true;
+            searchBox.setBusy(true);
             clearError();
             pagination.setVisible(false);
             cards.clear();
@@ -602,6 +589,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                         if (request != requestGeneration)
                             return;
                         loading = false;
+                        searchBox.setBusy(false);
                         removeSkeletons();
                         if (exception != null) {
                             showError();
@@ -642,6 +630,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             long request = ++requestGeneration;
             loading = true;
+            searchBox.setBusy(true);
             currentPage = page;
             clearError();
             pagination.setVisible(false);
@@ -650,12 +639,13 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             addSkeletons(6);
 
             String requestedFilter = filter;
-            String keyword = searchField.getText();
+            String keyword = searchBox.getText();
             Task.supplyAsync(Schedulers.io(), () -> LittleSkinSkinLibrary.search(requestedFilter, keyword, sort, page))
                     .whenComplete(Schedulers.javafx(), (List<SkinLibraryEntry> entries, @Nullable Exception exception) -> {
                         if (request != requestGeneration)
                             return;
                         loading = false;
+                        searchBox.setBusy(false);
                         removeSkeletons();
                         if (exception != null) {
                             showError();
@@ -1266,7 +1256,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final LibraryView owner;
 
         /// Search input.
-        private final JFXTextField query = new JFXTextField();
+        private final org.jackhuang.hmcl.ui.construct.KLSearchBox query =
+                new org.jackhuang.hmcl.ui.construct.KLSearchBox(
+                        i18n("skin.library.find_player.prompt"), i18n("skin.library.search.action"));
 
         /// Status text.
         private final Label status = new Label();
@@ -1296,21 +1288,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             this.owner = owner;
             setPadding(new Insets(20, 0, 20, 0));
 
-            query.getStyleClass().add("skin-player-query");
-            query.setPromptText(i18n("skin.library.find_player.prompt"));
             query.setMaxWidth(Double.MAX_VALUE);
+            query.setOnSearch(this::search);
             HBox.setHgrow(query, Priority.ALWAYS);
-            JFXButton search = org.jackhuang.hmcl.ui.construct.KLButton.icon(
-                    SVG.SEARCH, i18n("skin.library.search.action"),
-                    org.jackhuang.hmcl.ui.construct.KLButton.Variant.PRIMARY);
-            search.getStyleClass().add("skin-search-button");
-            search.setOnAction(event -> search());
-
-            HBox searchBox = new HBox(4, query, search);
-            searchBox.getStyleClass().add("skin-search-box");
-            searchBox.setAlignment(Pos.CENTER_LEFT);
-            HBox.setHgrow(searchBox, Priority.ALWAYS);
-            HBox toolbar = new HBox(searchBox);
+            HBox toolbar = new HBox(query);
             toolbar.setMinHeight(44);
             toolbar.setPrefHeight(44);
             toolbar.setMaxHeight(44);
@@ -1340,6 +1321,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (busy || query.getText().isBlank())
                 return;
             busy = true;
+            query.setBusy(true);
             status.setText(i18n("skin.library.searching"));
             saveButton.setDisable(true);
             downloadButton.setDisable(true);
@@ -1350,6 +1332,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                     })
                     .whenComplete(Schedulers.javafx(), (LookupResult result, @Nullable Exception exception) -> {
                         busy = false;
+                        query.setBusy(false);
                         if (exception != null) {
                             status.setText(i18n("skin.library.find_player_failed"));
                             return;
@@ -1434,7 +1417,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private final LibraryView owner;
 
         /// Player name or UUID input.
-        private final JFXTextField query = new JFXTextField();
+        private final org.jackhuang.hmcl.ui.construct.KLSearchBox query =
+                new org.jackhuang.hmcl.ui.construct.KLSearchBox(
+                        i18n("skin.library.find_player.prompt"), i18n("skin.library.search.action"));
 
         /// Lookup state text.
         private final Label status = new Label();
@@ -1466,13 +1451,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             setStyle("-fx-background-insets: 32 0 32 0; -fx-padding: 52 24 44 24;");
             setHeading(new Label(i18n("skin.library.find_player")));
 
-            query.setPromptText(i18n("skin.library.find_player.prompt"));
-            query.getStyleClass().add("skin-player-query");
             query.setMaxWidth(Double.MAX_VALUE);
+            query.setOnSearch(this::search);
             HBox.setHgrow(query, Priority.ALWAYS);
-            JFXButton search = org.jackhuang.hmcl.ui.construct.KLButton.primary(i18n("skin.library.search.action"));
-            search.setOnAction(event -> search());
-            HBox searchRow = new HBox(8, query, search);
+            HBox searchRow = new HBox(8, query);
             searchRow.setAlignment(Pos.CENTER_LEFT);
 
             status.getStyleClass().add("subtitle-label");
@@ -1500,6 +1482,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (busy || query.getText().isBlank())
                 return;
             busy = true;
+            query.setBusy(true);
             status.setText(i18n("skin.library.searching"));
             saveButton.setDisable(true);
             downloadButton.setDisable(true);
@@ -1511,6 +1494,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                     })
                     .whenComplete(Schedulers.javafx(), (LookupResult result, @Nullable Exception exception) -> {
                         busy = false;
+                        query.setBusy(false);
                         if (exception != null) {
                             status.setText(i18n("skin.library.find_player_failed"));
                             return;

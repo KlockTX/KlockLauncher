@@ -405,7 +405,6 @@ public class DownloadListPage extends Control implements DecoratorPage {
                 actionsBox.setAlignment(Pos.CENTER);
                 actionsBox.setMinHeight(40);
                 actionsBox.setPrefHeight(40);
-                actionsBox.setMaxHeight(40);
                 {
                     AggregatedObservableList<Node> actions = new AggregatedObservableList<>();
 
