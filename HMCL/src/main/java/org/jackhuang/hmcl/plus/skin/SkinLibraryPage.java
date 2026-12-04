@@ -8,7 +8,6 @@ import com.jfoenix.controls.JFXTextField;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
-import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -239,6 +238,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         page.setOpacity(0);
         page.setTranslateX(900);
         page.setCache(true);
+        page.setCacheHint(javafx.scene.CacheHint.SPEED);
         javafx.animation.ParallelTransition transition = new javafx.animation.ParallelTransition(
                 new javafx.animation.FadeTransition(Duration.millis(240), page),
                 new javafx.animation.TranslateTransition(Duration.millis(240), page)
@@ -250,6 +250,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         transition.setOnFinished(event -> {
             page.setTranslateX(0);
             page.setCache(false);
+            page.setCacheHint(javafx.scene.CacheHint.DEFAULT);
         });
         transition.play();
     }
@@ -710,6 +711,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             card.setOpacity(0);
             card.setTranslateY(10);
+            card.setCache(true);
+            card.setCacheHint(javafx.scene.CacheHint.SPEED);
             FadeTransition fade = new FadeTransition(Duration.millis(240), card);
             fade.setFromValue(0);
             fade.setToValue(1);
@@ -718,7 +721,12 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             move.setToY(0);
             ParallelTransition transition = new ParallelTransition(fade, move);
             PauseTransition delay = new PauseTransition(Duration.millis(Math.min(index, 8) * 35L));
-            new SequentialTransition(delay, transition).play();
+            ParallelTransition entrance = new ParallelTransition(delay, transition);
+            entrance.setOnFinished(event -> {
+                card.setCache(false);
+                card.setCacheHint(javafx.scene.CacheHint.DEFAULT);
+            });
+            entrance.play();
         }
 
         /// Imports a local PNG into the My skins index.

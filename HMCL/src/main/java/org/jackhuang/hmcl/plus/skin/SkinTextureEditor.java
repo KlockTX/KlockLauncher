@@ -41,6 +41,9 @@ public final class SkinTextureEditor extends JFXDialogLayout {
     /// Canvas showing the scaled texture.
     private final Canvas canvas = new Canvas(64 * SCALE, 64 * SCALE);
 
+    /// Transparent grid layer drawn once and kept above the texture canvas.
+    private final Canvas grid = new Canvas(64 * SCALE, 64 * SCALE);
+
     /// Current paint color.
     private final ColorPicker colorPicker = new ColorPicker(Color.WHITE);
 
@@ -63,7 +66,7 @@ public final class SkinTextureEditor extends JFXDialogLayout {
             int y = (int) (event.getY() / SCALE);
             if (x >= 0 && x < 64 && y >= 0 && y < 64) {
                 texture.getPixelWriter().setColor(x, y, colorPicker.getValue());
-                redraw();
+                drawCell(x, y);
             }
         });
         canvas.setOnMouseDragged(event -> {
@@ -71,7 +74,7 @@ public final class SkinTextureEditor extends JFXDialogLayout {
             int y = (int) (event.getY() / SCALE);
             if (x >= 0 && x < 64 && y >= 0 && y < 64) {
                 texture.getPixelWriter().setColor(x, y, colorPicker.getValue());
-                redraw();
+                drawCell(x, y);
             }
         });
 
@@ -84,7 +87,9 @@ public final class SkinTextureEditor extends JFXDialogLayout {
 
         HBox tools = new HBox(10, colorPicker, transparent);
         tools.setAlignment(Pos.CENTER_LEFT);
-        VBox body = new VBox(10, hint, canvas, tools);
+        grid.setMouseTransparent(true);
+        javafx.scene.layout.StackPane canvasStack = new javafx.scene.layout.StackPane(canvas, grid);
+        VBox body = new VBox(10, hint, canvasStack, tools);
         body.setPadding(new Insets(8));
         setBody(body);
         setPrefWidth(400);
@@ -128,12 +133,26 @@ public final class SkinTextureEditor extends JFXDialogLayout {
                 graphics.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
             }
         }
-        graphics.setStroke(Color.rgb(120, 120, 120, 0.35));
-        graphics.setLineWidth(1);
+        GraphicsContext gridGraphics = grid.getGraphicsContext2D();
+        gridGraphics.clearRect(0, 0, grid.getWidth(), grid.getHeight());
+        gridGraphics.setStroke(Color.rgb(120, 120, 120, 0.35));
+        gridGraphics.setLineWidth(1);
         for (int i = 0; i <= 64; i++) {
-            graphics.strokeLine(i * SCALE, 0, i * SCALE, canvas.getHeight());
-            graphics.strokeLine(0, i * SCALE, canvas.getWidth(), i * SCALE);
+            gridGraphics.strokeLine(i * SCALE, 0, i * SCALE, grid.getHeight());
+            gridGraphics.strokeLine(0, i * SCALE, grid.getWidth(), i * SCALE);
         }
+    }
+
+    /// Repaints one edited pixel without touching the grid layer or the other cells.
+    private void drawCell(int x, int y) {
+        GraphicsContext graphics = canvas.getGraphicsContext2D();
+        Color color = texture.getPixelReader().getColor(x, y);
+        if (color.getOpacity() == 0) {
+            graphics.setFill(((x + y) % 2 == 0) ? Color.rgb(220, 220, 220) : Color.rgb(245, 245, 245));
+        } else {
+            graphics.setFill(color);
+        }
+        graphics.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
     }
 
     /// Writes the edited pixels back to the PNG and refreshes the preview.

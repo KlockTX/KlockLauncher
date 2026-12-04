@@ -133,6 +133,8 @@ public final class KLSelectButton<T> extends Button {
     private static void animateOpen(VBox menu) {
         menu.setOpacity(0);
         menu.setTranslateY(-8);
+        menu.setCache(true);
+        menu.setCacheHint(javafx.scene.CacheHint.SPEED);
         ParallelTransition transition = new ParallelTransition(
                 new FadeTransition(Duration.millis(180), menu),
                 new TranslateTransition(Duration.millis(180), menu)
@@ -143,6 +145,10 @@ public final class KLSelectButton<T> extends Button {
         ((TranslateTransition) transition.getChildren().get(1)).setFromY(-8);
         ((TranslateTransition) transition.getChildren().get(1)).setToY(0);
         ((TranslateTransition) transition.getChildren().get(1)).setInterpolator(Interpolator.EASE_BOTH);
+        transition.setOnFinished(event -> {
+            menu.setCache(false);
+            menu.setCacheHint(javafx.scene.CacheHint.DEFAULT);
+        });
         transition.play();
     }
 
