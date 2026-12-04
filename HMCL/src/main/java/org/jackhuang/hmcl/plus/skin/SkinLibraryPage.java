@@ -452,6 +452,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             });
             importSkinButton.setOnAction(event -> importLocal(false));
             importCapeButton.setOnAction(event -> importLocal(true));
+            JFXButton littleSkinLogin = KLButton.tonal(i18n("skin.library.littleskin_login"));
+            littleSkinLogin.setOnAction(event -> Controllers.dialog(new LittleSkinLoginDialog()));
+            importActions.getChildren().add(littleSkinLogin);
             importActions.setAlignment(Pos.CENTER);
             importActions.setMinHeight(44);
             importActions.setMaxHeight(44);
