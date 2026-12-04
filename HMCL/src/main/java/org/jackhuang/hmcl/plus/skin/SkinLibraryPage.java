@@ -565,7 +565,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             grid.getChildren().clear();
             addSkeletons(3);
 
-            Task.supplyAsync(() -> "default".equals(myFilter)
+            Task.supplyAsync(Schedulers.io(), () -> "default".equals(myFilter)
                             ? SkinLibraryStore.defaultSkins()
                             : SkinLibraryStore.list())
                     .whenComplete(Schedulers.javafx(), (List<SkinLibraryEntry> entries, @Nullable Exception exception) -> {
@@ -621,7 +621,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
 
             String requestedFilter = filter;
             String keyword = searchField.getText();
-            Task.supplyAsync(() -> LittleSkinSkinLibrary.search(requestedFilter, keyword, sort, page))
+            Task.supplyAsync(Schedulers.io(), () -> LittleSkinSkinLibrary.search(requestedFilter, keyword, sort, page))
                     .whenComplete(Schedulers.javafx(), (List<SkinLibraryEntry> entries, @Nullable Exception exception) -> {
                         if (request != requestGeneration)
                             return;
@@ -747,7 +747,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             String fileName = selected.getFileName().toString();
             int dot = fileName.lastIndexOf('.');
             String name = dot > 0 ? fileName.substring(0, dot) : fileName;
-            Task.supplyAsync(() -> SkinLibraryStore.importLocal(selected, name, cape))
+            Task.supplyAsync(Schedulers.io(), () -> SkinLibraryStore.importLocal(selected, name, cape))
                     .whenComplete(Schedulers.javafx(), (entry, exception) -> {
                         if (exception != null) {
                             Controllers.dialog(i18n("skin.library.import_failed"), null, MessageDialogPane.MessageType.ERROR);
@@ -816,7 +816,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             }
 
             setCardBusy(entry, "download", true);
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Path cache = LittleSkinSkinLibrary.downloadTextureForLibrary(entry);
                         Files.copy(cache, target, StandardCopyOption.REPLACE_EXISTING);
                         return target;
@@ -853,7 +853,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 return;
 
             setCardBusy(entry, "apply", true);
-            Task.supplyAsync(() -> LittleSkinSkinLibrary.downloadTextureForLibrary(entry))
+            Task.supplyAsync(Schedulers.io(), () -> LittleSkinSkinLibrary.downloadTextureForLibrary(entry))
                     .whenComplete(Schedulers.javafx(), (Path texture, @Nullable Exception exception) -> {
                         busyOperations.remove(operation);
                         setCardBusy(entry, "apply", false);
@@ -896,7 +896,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 return;
             }
 
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Path uploadTexture = prepareOnlineTexture(texture);
                         try {
                             account.uploadSkin(slim, uploadTexture);
@@ -1055,7 +1055,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 SkinCanvas canvas = new SkinCanvas(TexturesLoader.getDefaultSkinImage(), 150, 150, true);
                 previewNode = canvas;
                 String localPath = entry.localPath();
-                Task.supplyAsync(() -> Files.readAllBytes(Path.of(localPath)))
+                Task.supplyAsync(Schedulers.io(), () -> Files.readAllBytes(Path.of(localPath)))
                         .whenComplete(Schedulers.javafx(), (byte[] bytes, @Nullable Exception exception) -> {
                             if (exception == null)
                                 canvas.updateSkin(new Image(new ByteArrayInputStream(bytes)), entry.isSlim(), null);
@@ -1287,7 +1287,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             saveButton.setDisable(true);
             downloadButton.setDisable(true);
             String input = query.getText().trim();
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         MinecraftSkinLookup.ProfileSkin value = MinecraftSkinLookup.lookup(input);
                         return new LookupResult(value, MinecraftSkinLookup.download(value.skinUrl()));
                     })
@@ -1318,7 +1318,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (value == null || bytes == null)
                 return;
             saveButton.setDisable(true);
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Path temporary = Files.createTempFile("klock-player-skin-", ".png");
                         try {
                             Files.write(temporary, bytes);
@@ -1350,7 +1350,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (target == null)
                 return;
             downloadButton.setDisable(true);
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Files.write(target, bytes);
                         return target;
                     })
@@ -1448,7 +1448,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             downloadButton.setDisable(true);
 
             String input = query.getText().trim();
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         MinecraftSkinLookup.ProfileSkin value = MinecraftSkinLookup.lookup(input);
                         return new LookupResult(value, MinecraftSkinLookup.download(value.skinUrl()));
                     })
@@ -1479,7 +1479,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (value == null || bytes == null)
                 return;
             saveButton.setDisable(true);
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Path temporary = Files.createTempFile("klock-player-skin-", ".png");
                         try {
                             Files.write(temporary, bytes);
@@ -1511,7 +1511,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             if (target == null)
                 return;
             downloadButton.setDisable(true);
-            Task.supplyAsync(() -> {
+            Task.supplyAsync(Schedulers.io(), () -> {
                         Files.write(target, bytes);
                         return target;
                     })
@@ -1669,7 +1669,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             JFXButton closet = KLButton.text(i18n("skin.library.closet.add"));
             closet.setVisible(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
             closet.setManaged(entry.tid() > 0 && LittleSkinOAuth.isSignedIn());
-            closet.setOnAction(event -> Task.supplyAsync(() -> {
+            closet.setOnAction(event -> Task.supplyAsync(Schedulers.io(), () -> {
                 LittleSkinClosetClient.add(entry.tid());
                 return null;
             }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
@@ -1707,7 +1707,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             retry.setVisible(false);
             retry.setManaged(false);
 
-            Task.supplyAsync(() -> LittleSkinSkinLibrary.downloadTexture(entry))
+            Task.supplyAsync(Schedulers.io(), () -> LittleSkinSkinLibrary.downloadTexture(entry))
                     .whenComplete(Schedulers.javafx(), (Path path, @Nullable Exception exception) -> {
                         if (request != generation)
                             return;

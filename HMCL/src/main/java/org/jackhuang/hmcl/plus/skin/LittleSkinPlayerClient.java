@@ -52,7 +52,7 @@ public final class LittleSkinPlayerClient {
                 .authorization("Bearer", token)
                 .accept("application/json")
                 .ignoreHttpCode()
-                .getJson(JsonObject.class);
+                .getString();
     }
 
     /// Requires a login token with player scopes.

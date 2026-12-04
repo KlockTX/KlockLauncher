@@ -53,7 +53,7 @@ public final class LittleSkinClosetClient {
                 .authorization("Bearer", token)
                 .accept("application/json")
                 .ignoreHttpCode()
-                .getJson(JsonObject.class);
+                .getString();
     }
 
     /// Adds a public texture id to the closet.
@@ -64,7 +64,7 @@ public final class LittleSkinClosetClient {
                 .authorization("Bearer", token)
                 .accept("application/json")
                 .ignoreHttpCode()
-                .getJson(JsonObject.class);
+                .getString();
     }
 
     /// Requires a login token with the configured scopes.

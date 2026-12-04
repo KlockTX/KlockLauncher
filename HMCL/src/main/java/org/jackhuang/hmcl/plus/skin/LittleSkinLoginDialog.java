@@ -41,7 +41,7 @@ public final class LittleSkinLoginDialog extends JFXDialogLayout {
         }
 
         status.setText(i18n("skin.library.littleskin.requesting"));
-        Task.supplyAsync(LittleSkinOAuth::requestDeviceCode)
+        Task.supplyAsync(Schedulers.io(), LittleSkinOAuth::requestDeviceCode)
                 .whenComplete(Schedulers.javafx(), (code, exception) -> {
                     if (exception != null) {
                         status.setText(i18n("skin.library.littleskin.failed") + "\n" + exception.getMessage());
@@ -49,7 +49,7 @@ public final class LittleSkinLoginDialog extends JFXDialogLayout {
                     }
                     status.setText(i18n("skin.library.littleskin.code", code.userCode(), code.verificationUri()));
                     FXUtils.openLink(code.verificationUri());
-                    Task.supplyAsync(() -> LittleSkinOAuth.poll(code))
+                    Task.supplyAsync(Schedulers.io(), () -> LittleSkinOAuth.poll(code))
                             .whenComplete(Schedulers.javafx(), (token, pollException) -> {
                                 if (pollException == null) {
                                     status.setText(i18n("skin.library.littleskin.success"));

@@ -76,7 +76,7 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
     /// Loads the skin category into the list.
     private void load() {
         status.setText(i18n("skin.library.closet.loading"));
-        Task.supplyAsync(() -> LittleSkinClosetClient.list("skin", 1))
+        Task.supplyAsync(Schedulers.io(), () -> LittleSkinClosetClient.list("skin", 1))
                 .whenComplete(Schedulers.javafx(), (entries, exception) -> {
                     if (exception != null) {
                         status.setText(i18n("skin.library.closet.failed") + "\n" + exception.getMessage());
@@ -89,7 +89,7 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
 
     /// Loads the signed-in user's LittleSkin players into the selector.
     private void loadPlayers() {
-        Task.supplyAsync(LittleSkinPlayerClient::list)
+        Task.supplyAsync(Schedulers.io(), LittleSkinPlayerClient::list)
                 .whenComplete(Schedulers.javafx(), (players, exception) -> {
                     if (exception != null)
                         status.setText(i18n("skin.library.closet.players_failed"));
@@ -118,7 +118,7 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
             return;
         }
         status.setText(i18n("skin.library.closet.applying"));
-        Task.supplyAsync(() -> {
+        Task.supplyAsync(Schedulers.io(), () -> {
             LittleSkinPlayerClient.applySkin(player.pid(), texture.tid());
             return null;
         }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
@@ -138,7 +138,7 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
         }
         Controllers.confirm(i18n("skin.library.closet.delete.confirm", selected.name()),
                 i18n("skin.library.closet.delete"), MessageDialogPane.MessageType.WARNING,
-                () -> Task.supplyAsync(() -> {
+                () -> Task.supplyAsync(Schedulers.io(), () -> {
                     LittleSkinClosetClient.delete(selected.tid());
                     return null;
                 }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
