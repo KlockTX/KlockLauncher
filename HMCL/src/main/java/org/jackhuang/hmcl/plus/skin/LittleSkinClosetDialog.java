@@ -4,8 +4,10 @@ package org.jackhuang.hmcl.plus.skin;
 
 import com.jfoenix.controls.JFXDialogLayout;
 import javafx.geometry.Insets;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.jackhuang.hmcl.task.Schedulers;
 import org.jackhuang.hmcl.task.Task;
@@ -26,9 +28,14 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
     /// Closet rows rendered as text.
     private final ListView<LittleSkinClosetClient.ClosetEntry> list = new ListView<>();
 
+    /// Signed-in LittleSkin players.
+    private final ComboBox<LittleSkinPlayerClient.Player> players = new ComboBox<>();
+
     /// Builds the closet dialog.
     public LittleSkinClosetDialog() {
         setHeading(new Label(i18n("skin.library.closet")));
+        HBox applyRow = new HBox(8, players);
+        applyRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         VBox body = new VBox(10, status, list);
         body.setPadding(new Insets(8));
         setBody(body);
@@ -57,8 +64,13 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
         refresh.setOnAction(event -> load());
         KLButton delete = KLButton.danger(i18n("skin.library.closet.delete"));
         delete.setOnAction(event -> deleteSelected());
+        KLButton apply = KLButton.primary(i18n("skin.library.closet.apply"));
+        apply.setOnAction(event -> applySelected());
+        body.getChildren().add(applyRow);
+        applyRow.getChildren().add(apply);
         setActions(delete, refresh, close);
         load();
+        loadPlayers();
     }
 
     /// Loads the skin category into the list.
@@ -73,6 +85,48 @@ public final class LittleSkinClosetDialog extends JFXDialogLayout {
                     list.getItems().setAll(entries);
                     status.setText(i18n("skin.library.closet.count", entries.size()));
                 }).start();
+    }
+
+    /// Loads the signed-in user's LittleSkin players into the selector.
+    private void loadPlayers() {
+        Task.supplyAsync(LittleSkinPlayerClient::list)
+                .whenComplete(Schedulers.javafx(), (players, exception) -> {
+                    if (exception != null)
+                        status.setText(i18n("skin.library.closet.players_failed"));
+                    else
+                        this.players.getItems().setAll(players);
+                }).start();
+        players.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(LittleSkinPlayerClient.Player player) {
+                return player == null ? "" : player.name();
+            }
+
+            @Override
+            public LittleSkinPlayerClient.Player fromString(String string) {
+                return null;
+            }
+        });
+    }
+
+    /// Applies the selected closet skin to the selected player.
+    private void applySelected() {
+        LittleSkinClosetClient.ClosetEntry texture = list.getSelectionModel().getSelectedItem();
+        LittleSkinPlayerClient.Player player = players.getValue();
+        if (texture == null || player == null) {
+            status.setText(i18n("skin.library.closet.select_both"));
+            return;
+        }
+        status.setText(i18n("skin.library.closet.applying"));
+        Task.supplyAsync(() -> {
+            LittleSkinPlayerClient.applySkin(player.pid(), texture.tid());
+            return null;
+        }).whenComplete(Schedulers.javafx(), (ignored, exception) -> {
+            if (exception != null)
+                status.setText(i18n("skin.library.closet.apply_failed") + "\n" + exception.getMessage());
+            else
+                status.setText(i18n("skin.library.closet.applied"));
+        }).start();
     }
 
     /// Deletes the selected closet entry after confirmation.
