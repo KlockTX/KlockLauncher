@@ -466,8 +466,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             myFilterBox.setConverter(value -> value);
             myFilterBox.setDescriptionConverter(value -> i18n("skin.library.filter.desc"));
             myFilterBox.setValue(i18n("skin.library.all"));
-            myFilterBox.setPrefWidth(128);
-            myFilterBox.setMinWidth(128);
+            myFilterBox.setPrefWidth(102);
+            myFilterBox.setMinWidth(102);
             myFilterBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue == null)
                     return;
@@ -482,12 +482,16 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 if (mineMode)
                     loadMine();
             });
+            importSkinButton.setMinWidth(110);
+            importCapeButton.setMinWidth(110);
             importSkinButton.setOnAction(event -> importLocal(false));
             importCapeButton.setOnAction(event -> importLocal(true));
 
             importActions.setAlignment(Pos.CENTER);
             importActions.setMinHeight(40);
             importActions.setMaxHeight(40);
+            importActions.setMinWidth(230);
+            importActions.setPrefWidth(230);
             importActions.setVisible(false);
             importActions.setManaged(false);
 

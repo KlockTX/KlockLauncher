@@ -529,6 +529,11 @@
 
 .skin-card {
     -fx-padding: 10;
+    -fx-background-color: -monet-surface-container-lowest;
+    -fx-border-color: -monet-outline-variant;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
 }
 
 
