@@ -32,7 +32,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.stage.Popup;
 import javafx.util.Duration;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.offline.OfflineAccount;
@@ -51,7 +50,6 @@ import org.jackhuang.hmcl.util.skin.NormalizedSkin;
 import org.jackhuang.hmcl.ui.construct.AdvancedListItem;
 import org.jackhuang.hmcl.ui.construct.KLButton;
 import org.jackhuang.hmcl.ui.construct.KLSelectButton;
-import org.jackhuang.hmcl.ui.construct.KLSelectItem;
 import org.jackhuang.hmcl.ui.construct.DialogCloseEvent;
 import org.jackhuang.hmcl.ui.construct.MessageDialogPane;
 import org.jackhuang.hmcl.ui.decorator.DecoratorAnimatedPage;
@@ -336,12 +334,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         /// Pagination row placed after the last card.
         private final HBox pagination = new HBox(10);
 
-        /// Combined import button shown only in the My skins view.
-        private final KLButton importButton = KLButton.icon(
-                SVG.ADD, i18n("skin.library.import"), KLButton.Variant.TONAL);
-
-        /// Popup offering skin or cape import.
-        private final Popup importPopup = new Popup();
+        /// Combined import selector shown only in the My skins view.
+        private final KLSelectButton<String> importButton = new KLSelectButton<>();
 
         /// Type filter for My skins.
         private final KLSelectButton<String> myFilterBox = new KLSelectButton<>();
@@ -392,7 +386,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             // Keep the vertical scrollbar at the window edge; the card grid
             // gets its own right inset below so content never sits behind it.
             setPadding(new Insets(20, 0, 20, 0));
-            BorderPane toolbar = new BorderPane();
+            HBox toolbar = new HBox(8);
+            toolbar.setAlignment(Pos.CENTER_LEFT);
+            toolbar.setFillHeight(false);
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");
 
@@ -486,10 +482,17 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importButton.setMinSize(40, 40);
             importButton.setPrefSize(40, 40);
             importButton.setMaxSize(40, 40);
+            importButton.setGraphic(SVG.ADD.createIcon(18));
+            importButton.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
             importButton.getStyleClass().add("skin-import-button");
-            importPopup.setAutoHide(true);
-            importPopup.setHideOnEscape(true);
-            importButton.setOnAction(event -> showImportMenu());
+            importButton.setItems(i18n("skin.library.import.skin"), i18n("skin.library.import.cape"));
+            importButton.setConverter(value -> "");
+            importButton.valueProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue == null)
+                    return;
+                importLocal(newValue.equals(i18n("skin.library.import.cape")));
+                importButton.setValue(null);
+            });
 
             importActions.setAlignment(Pos.CENTER);
             importActions.setMinHeight(40);
@@ -499,10 +502,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             importActions.setVisible(false);
             importActions.setManaged(false);
 
-            HBox filters = new HBox(8, sortBox, modelBox, importActions);
-            filters.setAlignment(Pos.CENTER_LEFT);
-            toolbar.setLeft(searchBox);
-            toolbar.setRight(filters);
+            toolbar.getChildren().setAll(searchBox, sortBox, modelBox, importActions);
             setTop(toolbar);
 
             grid.setHgap(14);
@@ -561,33 +561,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             }
             this.filter = filter;
             reload();
-        }
-
-        /// Opens the compact import menu under the plus button.
-        private void showImportMenu() {
-            if (importPopup.isShowing()) {
-                importPopup.hide();
-                return;
-            }
-            var skinItem = importMenuItem(i18n("skin.library.import.skin"), false);
-            var capeItem = importMenuItem(i18n("skin.library.import.cape"), true);
-            VBox menu = new VBox(2, skinItem, capeItem);
-            menu.getStyleClass().add("kl-select-popup");
-            importPopup.getContent().setAll(menu);
-            var bounds = importButton.localToScreen(importButton.getBoundsInLocal());
-            if (bounds != null)
-                importPopup.show(importButton.getScene().getWindow(), bounds.getMinX(), bounds.getMaxY() + 4);
-        }
-
-        /// Creates one import menu row.
-        private KLSelectItem importMenuItem(String title, boolean cape) {
-            KLSelectItem item = new KLSelectItem();
-            item.setTitle(title);
-            item.setOnMouseClicked(event -> {
-                importPopup.hide();
-                importLocal(cape);
-            });
-            return item;
         }
 
         /// Switches to the locally saved skins and capes.

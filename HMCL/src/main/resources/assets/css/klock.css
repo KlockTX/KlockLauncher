@@ -677,6 +677,13 @@
     -fx-background-color: -monet-surface-container-high;
     -fx-background-radius: 999px;
     -fx-text-fill: -monet-primary;
+    -fx-padding: 0;
+    -fx-min-width: 40px;
+    -fx-max-width: 40px;
+    -fx-pref-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-height: 40px;
+    -fx-pref-height: 40px;
 }
 
 .skin-import-button .svg {
