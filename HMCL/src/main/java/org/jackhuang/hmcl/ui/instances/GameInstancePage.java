@@ -31,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import static org.jackhuang.hmcl.ui.FXUtils.runInFX;
 import static org.jackhuang.hmcl.util.i18n.I18n.i18n;
@@ -367,9 +368,15 @@ public class GameInstancePage extends DecoratorAnimatedPage implements Decorator
     private void repairGameFiles(HMCLGameInstance gameInstance) {
         var dependency = getRepository().getDependency();
         var manifest = gameInstance.getManifest();
+        var download = new org.jackhuang.hmcl.download.game.GameDownloadTask(dependency, manifest);
+        var installJar = download.thenAcceptAsync(org.jackhuang.hmcl.task.Schedulers.io(), downloaded -> {
+            Path target = gameInstance.getInstanceJarFile();
+            Files.createDirectories(target.getParent());
+            Files.copy(downloaded, target, StandardCopyOption.REPLACE_EXISTING);
+        });
         Controllers.taskDialog(
                 Task.allOf(
-                        new org.jackhuang.hmcl.download.game.GameDownloadTask(dependency, manifest),
+                        installJar,
                         new org.jackhuang.hmcl.download.game.GameAssetDownloadTask(
                                 dependency, manifest,
                                 org.jackhuang.hmcl.download.game.GameAssetDownloadTask.DOWNLOAD_INDEX_FORCIBLY,
