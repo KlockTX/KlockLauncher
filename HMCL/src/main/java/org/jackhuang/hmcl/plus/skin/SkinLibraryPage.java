@@ -94,6 +94,18 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// Host for the gallery and the in-content preview overlay.
     private final StackPane contentHost = new StackPane();
 
+    /// Full-size preview overlay, or null when the detail page is closed.
+    private @Nullable Pane previewOverlay;
+
+    /// Preview action row, or null when the detail page is closed.
+    private @Nullable HBox previewActions;
+
+    /// Preview source label, or null when the detail page is closed.
+    private @Nullable Label previewSource;
+
+    /// Preview close label, or null when the detail page is closed.
+    private @Nullable Label previewClose;
+
     /// Creates the skin library page with page-local navigation.
     public SkinLibraryPage() {
         getStyleClass().add("skin-library-page");
@@ -107,6 +119,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         AdvancedListItem playerFilter = filterItem(i18n("skin.library.find_player"));
         skinFilter.setActive(true);
         skinFilter.setOnAction(event -> {
+            dismissPreview();
             setContent(contentHost);
             skinFilter.setActive(true);
             capeFilter.setActive(false);
@@ -115,6 +128,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             view.setFilter("skin");
         });
         capeFilter.setOnAction(event -> {
+            dismissPreview();
             setContent(contentHost);
             capeFilter.setActive(true);
             skinFilter.setActive(false);
@@ -123,6 +137,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             view.setFilter("cape");
         });
         myFilter.setOnAction(event -> {
+            dismissPreview();
             setContent(contentHost);
             myFilter.setActive(true);
             skinFilter.setActive(false);
@@ -131,6 +146,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             view.showMine();
         });
         playerFilter.setOnAction(event -> {
+            dismissPreview();
             playerFilter.setActive(true);
             skinFilter.setActive(false);
             capeFilter.setActive(false);
@@ -145,21 +161,28 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         setContent(contentHost);
     }
 
+    /// Removes every node owned by the preview detail page.
+    private void dismissPreview() {
+        if (previewOverlay == null)
+            return;
+        contentHost.getChildren().removeAll(previewOverlay, previewSource, previewActions, previewClose);
+        previewOverlay = null;
+        previewSource = null;
+        previewActions = null;
+        previewClose = null;
+    }
+
     /// Opens the preview as a page inside the skin-library content area.
     ///
     /// It deliberately avoids JFXDialog: the dialog content holder stretches
     /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
+        dismissPreview();
         Pane overlay = new Pane();
         overlay.setManaged(false);
         overlay.getStyleClass().add("skin-preview-page");
 
         card.setManaged(false);
-        Label close = new Label("×");
-        close.getStyleClass().add("skin-preview-close");
-        close.setOnMouseClicked(event -> contentHost.getChildren().removeAll(overlay, close));
-        StackPane.setAlignment(close, Pos.TOP_RIGHT);
-        StackPane.setMargin(close, new Insets(16));
         overlay.getChildren().add(card);
 
         HBox actions = card.actions();
@@ -167,6 +190,15 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         Label source = new Label(i18n("skin.library.preview_hint"));
         source.getStyleClass().add("subtitle-label");
         source.setManaged(false);
+
+        Label close = new Label("×");
+        close.setAlignment(Pos.CENTER);
+        close.setMinSize(32, 32);
+        close.setPickOnBounds(true);
+        close.getStyleClass().add("skin-preview-close");
+        close.setOnMouseClicked(event -> dismissPreview());
+        StackPane.setAlignment(close, Pos.TOP_RIGHT);
+        StackPane.setMargin(close, new Insets(16));
 
         Runnable layout = () -> {
             double width = contentHost.getWidth();
@@ -181,6 +213,10 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         };
         contentHost.widthProperty().addListener((observable, oldValue, newValue) -> layout.run());
         contentHost.heightProperty().addListener((observable, oldValue, newValue) -> layout.run());
+        previewOverlay = overlay;
+        previewSource = source;
+        previewActions = actions;
+        previewClose = close;
         contentHost.getChildren().addAll(overlay, source, actions, close);
         javafx.application.Platform.runLater(layout);
         animatePage(overlay);
@@ -1559,7 +1595,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             retry.setVisible(false);
             retry.setManaged(false);
             HBox statusRow = new HBox(8, state, retry);
-            statusRow.setAlignment(Pos.CENTER_LEFT);
+            statusRow.setAlignment(Pos.CENTER);
 
             StackPane preview = new StackPane();
             preview.setMinSize(200, 200);
@@ -1625,7 +1661,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 return;
 
             long request = ++generation;
-            state.setText(i18n("skin.library.preview_loading"));
             retry.setVisible(false);
             retry.setManaged(false);
 
@@ -1686,7 +1721,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             retry.setVisible(false);
             retry.setManaged(false);
             HBox statusRow = new HBox(8, state, retry);
-            statusRow.setAlignment(Pos.CENTER_LEFT);
+            statusRow.setAlignment(Pos.CENTER);
 
             StackPane preview = new StackPane();
             preview.setPrefSize(280, 280);
@@ -1733,7 +1768,6 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
                 return;
 
             long request = ++generation;
-            state.setText(i18n("skin.library.preview_loading"));
             retry.setVisible(false);
             retry.setManaged(false);
 
