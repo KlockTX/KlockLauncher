@@ -391,6 +391,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             // gets its own right inset below so content never sits behind it.
             setPadding(new Insets(20, 0, 20, 0));
             FlowPane toolbar = new FlowPane(8, 8);
+            toolbar.setPrefWrapLength(1000);
             toolbar.setAlignment(Pos.CENTER_LEFT);
             toolbar.setPadding(new Insets(0, 20, 0, 20));
             toolbar.getStyleClass().add("skin-library-toolbar");

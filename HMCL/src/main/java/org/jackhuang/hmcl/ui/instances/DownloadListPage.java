@@ -250,7 +250,7 @@ public class DownloadListPage extends Control implements DecoratorPage {
 
             GridPane searchPane = new GridPane();
             pane.setTop(searchPane);
-            searchPane.getStyleClass().addAll("card");
+            searchPane.getStyleClass().addAll("card", "download-search-card");
             searchPane.setPadding(new Insets(12, 16, 8, 16));
             BorderPane.setMargin(searchPane, new Insets(10, 10, 0, 10));
 
@@ -400,6 +400,7 @@ public class DownloadListPage extends Control implements DecoratorPage {
                 ));
 
                 javafx.scene.layout.FlowPane actionsBox = new javafx.scene.layout.FlowPane(8, 8);
+                actionsBox.setPrefWrapLength(1000);
                 GridPane.setColumnSpan(actionsBox, 4);
                 actionsBox.setAlignment(Pos.CENTER);
                 actionsBox.setMinHeight(40);

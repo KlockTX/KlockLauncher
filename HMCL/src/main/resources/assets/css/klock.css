@@ -113,6 +113,11 @@
     -fx-background-color: transparent;
 }
 
+/* A selected row must not grow a second, wider ripple surface on hover. */
+.advanced-list-item:selected > .rippler-container {
+    -jfx-feedback-fill: transparent;
+}
+
 .advanced-list-item > .rippler-container > .container > .title {
     -fx-font-size: 13px;
     -fx-padding: 0 0 0 10;
@@ -458,7 +463,7 @@
     -fx-cursor: hand;
     -fx-min-height: 40;
     -fx-pref-height: 40;
-    -fx-min-width: 96;
+    -fx-min-width: 0;
 }
 
 .skin-preview-close {
@@ -657,6 +662,10 @@
     -fx-font-size: 14px;
     -fx-text-fill: -monet-on-surface-variant;
     -fx-text-alignment: center;
+}
+
+.download-search-card {
+    -fx-background-color: -monet-surface-container-lowest;
 }
 
 .skin-search-button.kl-button {
