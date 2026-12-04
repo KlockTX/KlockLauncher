@@ -1320,7 +1320,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
             setSpacing(12);
             setAlignment(Pos.TOP_CENTER);
             setPadding(new Insets(20, 20, 20, 20));
-            getChildren().setAll(toolbar, actions, status, preview);
+            getChildren().setAll(toolbar, status, preview, actions);
         }
 
         /// Looks up the player and loads a 3D preview.

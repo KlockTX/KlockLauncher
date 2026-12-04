@@ -16,6 +16,7 @@ import javafx.stage.Popup;
 import javafx.util.Duration;
 import org.jackhuang.hmcl.ui.SVG;
 import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -42,6 +43,9 @@ public final class KLSelectButton<T> extends Button {
     /// Converts an item to its subtitle.
     private final ObjectProperty<Function<T, String>> descriptionConverter =
             new SimpleObjectProperty<>(this, "descriptionConverter");
+
+    /// Reused popup shell; rows are rebuilt only when the menu opens.
+    private @Nullable VBox popupMenu;
 
     /// Creates an empty compact select.
     public KLSelectButton() {
@@ -114,8 +118,13 @@ public final class KLSelectButton<T> extends Button {
             return;
         }
 
-        VBox menu = new VBox();
-        menu.getStyleClass().add("kl-select-popup");
+        VBox menu = popupMenu;
+        if (menu == null) {
+            menu = new VBox();
+            menu.getStyleClass().add("kl-select-popup");
+            popupMenu = menu;
+        }
+        menu.getChildren().clear();
         for (T item : items) {
             menu.getChildren().add(createRow(item));
         }
