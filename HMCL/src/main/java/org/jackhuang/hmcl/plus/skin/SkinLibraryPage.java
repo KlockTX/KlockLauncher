@@ -94,6 +94,9 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// Host for the gallery and the in-content preview overlay.
     private final StackPane contentHost = new StackPane();
 
+    /// Gallery content hidden while the flat detail page is open.
+    private @Nullable Node baseContent;
+
     /// Full-size preview overlay, or null when the detail page is closed.
     private @Nullable Pane previewOverlay;
 
@@ -111,6 +114,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         getStyleClass().add("skin-library-page");
 
         LibraryView view = new LibraryView(this::showPreview);
+        baseContent = view;
         PlayerLookupView playerLookupView = new PlayerLookupView(view);
         contentHost.getChildren().setAll(view);
         AdvancedListItem skinFilter = filterItem(i18n("skin.library.filter.skin"));
@@ -166,6 +170,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         if (previewOverlay == null)
             return;
         contentHost.getChildren().removeAll(previewOverlay, previewSource, previewActions, previewClose);
+        if (baseContent != null)
+            baseContent.setVisible(true);
         previewOverlay = null;
         previewSource = null;
         previewActions = null;
@@ -178,6 +184,8 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
     /// custom cards and can change the main window's perceived size.
     private void showPreview(SkinPreviewCard card) {
         dismissPreview();
+        if (baseContent != null)
+            baseContent.setVisible(false);
         Pane overlay = new Pane();
         overlay.setManaged(false);
         overlay.getStyleClass().add("skin-preview-page");
@@ -1570,7 +1578,7 @@ public final class SkinLibraryPage extends DecoratorAnimatedPage implements Deco
         private SkinPreviewCard(LibraryView owner, SkinLibraryEntry entry) {
             this.owner = owner;
             this.entry = entry;
-            getStyleClass().addAll("jfx-dialog-layout", "skin-preview-card");
+            getStyleClass().add("skin-preview-card");
             setAlignment(Pos.CENTER);
             setPadding(new Insets(24));
             setSpacing(10);
