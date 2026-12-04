@@ -3,6 +3,7 @@
 package org.jackhuang.hmcl;
 
 import org.jackhuang.hmcl.util.StringUtils;
+import org.jackhuang.hmcl.util.io.FileUtils;
 import org.jackhuang.hmcl.util.io.JarUtils;
 import org.jackhuang.hmcl.util.platform.Architecture;
 import org.jackhuang.hmcl.util.platform.OperatingSystem;
@@ -10,6 +11,7 @@ import org.jackhuang.hmcl.util.platform.SystemInfo;
 import org.jackhuang.hmcl.util.platform.SystemUtils;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumSet;
@@ -62,29 +64,60 @@ public final class Metadata {
     static {
         String hmclHome = System.getProperty("hmcl.home", System.getenv("HMCL_USER_HOME"));
         if (StringUtils.isBlank(hmclHome)) {
+            Path current;
+            Path legacy;
             if (SystemInfo.isXdgPreferred()) {
                 String xdgData = System.getenv("XDG_DATA_HOME");
                 if (StringUtils.isNotBlank(xdgData)) {
-                    HMCL_USER_HOME = Path.of(xdgData, "kl").toAbsolutePath().normalize();
+                    current = Path.of(xdgData, "kl").toAbsolutePath().normalize();
+                    legacy = Path.of(xdgData, "hmcl").toAbsolutePath().normalize();
                 } else {
-                    HMCL_USER_HOME = Path.of(System.getProperty("user.home"), ".local", "share", "kl").toAbsolutePath().normalize();
+                    current = Path.of(System.getProperty("user.home"), ".local", "share", "kl").toAbsolutePath().normalize();
+                    legacy = Path.of(System.getProperty("user.home"), ".local", "share", "hmcl").toAbsolutePath().normalize();
                 }
             } else {
-                HMCL_USER_HOME = SystemUtils.getWorkingDirectory("kl");
+                current = SystemUtils.getWorkingDirectory("kl");
+                legacy = SystemUtils.getWorkingDirectory("hmcl");
             }
+            HMCL_USER_HOME = migrateLegacyHome(legacy, current);
         } else {
             HMCL_USER_HOME = Path.of(hmclHome).toAbsolutePath().normalize();
         }
 
         String hmclCurrentDir = System.getProperty("hmcl.dir", System.getenv("HMCL_LOCAL_HOME"));
-        HMCL_LOCAL_HOME = StringUtils.isNotBlank(hmclCurrentDir)
-                ? Path.of(hmclCurrentDir).toAbsolutePath().normalize()
-                : CURRENT_DIRECTORY.resolve(".kl");
+        if (StringUtils.isNotBlank(hmclCurrentDir)) {
+            HMCL_LOCAL_HOME = Path.of(hmclCurrentDir).toAbsolutePath().normalize();
+        } else {
+            HMCL_LOCAL_HOME = migrateLegacyHome(CURRENT_DIRECTORY.resolve(".hmcl"), CURRENT_DIRECTORY.resolve(".kl"));
+        }
 
         String hmclDependencies = System.getProperty("hmcl.dependencies.dir", System.getenv("HMCL_DEPENDENCIES_DIR"));
         DEPENDENCIES_DIRECTORY = StringUtils.isNotBlank(hmclDependencies)
                 ? Path.of(hmclDependencies).toAbsolutePath().normalize()
                 : HMCL_LOCAL_HOME.resolve("dependencies");
+    }
+
+    /// Migrates one legacy HMCL home into the new KL home when needed.
+    ///
+    /// A move preserves the data without duplication; if it fails, a copy leaves
+    /// the legacy directory intact so a failed migration never destroys settings.
+    private static Path migrateLegacyHome(Path legacy, Path current) {
+        if (Files.exists(current) || !Files.exists(legacy))
+            return current;
+        try {
+            Path parent = current.getParent();
+            if (parent != null)
+                Files.createDirectories(parent);
+            Files.move(legacy, current);
+            return current;
+        } catch (IOException moveFailed) {
+            try {
+                FileUtils.copyDirectory(legacy, current);
+            } catch (IOException copyFailed) {
+                // Keep the legacy directory untouched; the launcher starts with a fresh KL home.
+            }
+            return current;
+        }
     }
 
     public static boolean isStable() {
